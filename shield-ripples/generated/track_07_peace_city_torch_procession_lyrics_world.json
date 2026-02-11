@@ -1,0 +1,133 @@
+{
+  "doc_id": "lyrics_world_07",
+  "source_track_file": "track_07_peace_city_torch_procession.json",
+  "track_id": "07",
+  "title": "PEACE CITY: TORCH PROCESSION",
+  "zones": [
+    "Z3_CITY_PEACE"
+  ],
+  "lyrics": {
+    "Intro": [
+      "PEACE CITY: TORCH PROCESSION in the street-lantern, first ripple breaks the still air.",
+      "Peace as maintained ritual and public infrastructure.",
+      "Stone into water, breath into rhythm, consequence into light.",
+      "No borrowed myths, no shortcut lore, only what this chamber can prove."
+    ],
+    "Verse 1": [
+      "two cities appear; one is peace; I mark it in iron time and keep the count exact.",
+      "sacred pomp; genial feast; hymeneal rite; therefore the floor shifts and the next fact arrives.",
+      "brides led with torches to nuptial bed; no ornament, just pressure, motion, witness."
+    ],
+    "Hook": [
+      "PEACE / PROCESSION, echo it till the walls align.",
+      "No skipped chain, no fake jump-cut, only earned design.",
+      "From ripple to ripple the signal grows sharp, not kind.",
+      "PEACE CITY: TORCH PROCESSION - hold the line, keep the fire signed."
+    ],
+    "Verse 2": [
+      "youthful dancers in a circle; this is where the second wave starts pushing.",
+      "soft flute; cithern silver sound; causal chain tight, no leapfrogged scene.",
+      "matrons in porches enjoy the show; we do not skip the body of the process."
+    ],
+    "Bridge": [
+      "Primary objective: Stage peace as observable actions (procession -> music -> circle dance -> porch watching).",
+      "Audio law: Stereo widens on circle.",
+      "Mutation lever stays live: Rewrite from matron porch POV; keep literals.",
+      "Power meets witness at the fracture seam; the ending stays unclosed."
+    ],
+    "Chorus": [
+      "PEACE in the left ear, PROCESSION in the right ear.",
+      "Ring holds the border while the center turns bright here.",
+      "We keep the clause concrete, no vapor, no decor.",
+      "Resonating ripples return with heavier truth than before."
+    ],
+    "Outro": [
+      "Fracture point opens where public force meets private breath.",
+      "I leave the conflict burning instead of gifting easy rest.",
+      "State carries forward: coverage_required_elements, action_grounding.",
+      "Next ripple waits inside this one; therefore we continue."
+    ],
+    "Ad-Libs": [
+      "PEACE! PROCESSION!",
+      "NO SKIPPED STEPS!"
+    ]
+  },
+  "world_text": {
+    "stone": {
+      "premise": "Peace as maintained ritual and public infrastructure.",
+      "one_big_lie": "A shielded world can be rendered as a live track-map without losing bodily truth.",
+      "constraint": "Peace rendered via ritual + spectatorship."
+    },
+    "ripples": {
+      "ripple_1_immediate": "Physical therefore: two cities appear; one is peace | sacred pomp; genial feast; hymeneal rite | brides led with torches to nuptial bed; breath, metal, motion become measurable.",
+      "ripple_2_infrastructure": "Infrastructure therefore: zones Z3_CITY_PEACE demand build logic via torch crackle, flute + bright plucks, crowd chorus. Field traces (porch murmurs, soft laughter, circle footsteps) keep the environment physically legible.",
+      "ripple_3_sociopolitical": "Power therefore: who controls sequence and enclosure controls meaning; constraints in Z3_CITY_PEACE decide whose version of reality dominates the room.",
+      "ripple_4_psychological": "Mask-filter therefore: the witness feels split between awe and panic, hearing beauty as pressure and process as fate.",
+      "ripple_children_seed": {
+        "continuation_prompt": "Because this ripple is true, what therefore follows without violating left-wall checks?",
+        "template": {
+          "parent_ref": "",
+          "child_id": "",
+          "therefore": "",
+          "evidence": [],
+          "checks": [
+            "no_leapfrogging",
+            "left_wall_check",
+            "concrete_causality"
+          ],
+          "children": []
+        }
+      }
+    },
+    "friction_extraction": {
+      "fracture_point": "Ripple 3 crushes Ripple 4 when institutional sequence forces an individual body to carry the cost of order.",
+      "pressure_contact": "youthful dancers in a circle | soft flute; cithern silver sound | matrons in porches enjoy the show",
+      "narrative_start": "Start at the moment the public machine enters the throat of one witness.",
+      "ending_rule": "Do not resolve; leave momentum hot and unstable."
+    },
+    "resonance_note": "Core loop active: Drop Stone -> Trace Ripples -> Extract Friction -> Observe Plot."
+  },
+  "coverage": {
+    "required_elements": [
+      {
+        "element": "two cities appear; one is peace",
+        "covered": true
+      },
+      {
+        "element": "sacred pomp; genial feast; hymeneal rite",
+        "covered": true
+      },
+      {
+        "element": "brides led with torches to nuptial bed",
+        "covered": true
+      },
+      {
+        "element": "youthful dancers in a circle",
+        "covered": true
+      },
+      {
+        "element": "soft flute; cithern silver sound",
+        "covered": true
+      },
+      {
+        "element": "matrons in porches enjoy the show",
+        "covered": true
+      }
+    ],
+    "all_required_elements_covered": true,
+    "evaluation_checks": [
+      {
+        "check": "All required_elements included.",
+        "status": "pass"
+      },
+      {
+        "check": "Peace depicted as actions/ritual.",
+        "status": "pass"
+      }
+    ],
+    "state_tracking": {
+      "coverage_required_elements": "done",
+      "action_grounding": "done"
+    }
+  }
+}

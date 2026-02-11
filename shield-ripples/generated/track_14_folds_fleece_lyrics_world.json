@@ -1,0 +1,128 @@
+{
+  "doc_id": "lyrics_world_14",
+  "source_track_file": "track_14_folds_fleece.json",
+  "track_id": "14",
+  "title": "FOLDS & FLEECE",
+  "zones": [
+    "Z10_FLOCKS_PASTORAL"
+  ],
+  "lyrics": {
+    "Intro": [
+      "FOLDS & FLEECE in the resonant hall, first ripple breaks the still air.",
+      "Breathing room: stability as constructed landscape.",
+      "Stone into water, breath into rhythm, consequence into light.",
+      "No borrowed myths, no shortcut lore, only what this chamber can prove."
+    ],
+    "Verse 1": [
+      "fair forests; I mark it in iron time and keep the count exact.",
+      "length of meads; therefore the floor shifts and the next fact arrives.",
+      "stalls and folds; no ornament, just pressure, motion, witness."
+    ],
+    "Hook": [
+      "FOLDS / FLEECE, echo it till the walls align.",
+      "No skipped chain, no fake jump-cut, only earned design.",
+      "From ripple to ripple the signal grows sharp, not kind.",
+      "FOLDS & FLEECE - hold the line, keep the fire signed."
+    ],
+    "Verse 2": [
+      "scattered cots between; this is where the second wave starts pushing.",
+      "fleecy flocks whiten all the scene; causal chain tight, no leapfrogged scene."
+    ],
+    "Bridge": [
+      "Primary objective: Pan across landscape elements as coherent spatial map.",
+      "Audio law: Wide stereo panorama; no heavy drums.",
+      "Mutation lever stays live: Rewrite as camera pan/tilt/track list while keeping literals.",
+      "Power meets witness at the fracture seam; the ending stays unclosed."
+    ],
+    "Chorus": [
+      "FOLDS in the left ear, FLEECE in the right ear.",
+      "Ring holds the border while the center turns bright here.",
+      "We keep the clause concrete, no vapor, no decor.",
+      "Resonating ripples return with heavier truth than before."
+    ],
+    "Outro": [
+      "Fracture point opens where public force meets private breath.",
+      "I leave the conflict burning instead of gifting easy rest.",
+      "State carries forward: coverage_required_elements, spatial_coherence.",
+      "Next ripple waits inside this one; therefore we continue."
+    ],
+    "Ad-Libs": [
+      "FOLDS! FLEECE!",
+      "NO SKIPPED STEPS!"
+    ]
+  },
+  "world_text": {
+    "stone": {
+      "premise": "Breathing room: stability as constructed landscape.",
+      "one_big_lie": "A shielded world can be rendered as a live track-map without losing bodily truth.",
+      "constraint": "Pastoral interlude is spatial survey map."
+    },
+    "ripples": {
+      "ripple_1_immediate": "Physical therefore: fair forests | length of meads | stalls and folds; breath, metal, motion become measurable.",
+      "ripple_2_infrastructure": "Infrastructure therefore: zones Z10_FLOCKS_PASTORAL demand build logic via open-air pad, sheep-bell ticks, soft footstep percussion. Field traces (wind in trees, distant bleat, wood creak) keep the environment physically legible.",
+      "ripple_3_sociopolitical": "Power therefore: who controls sequence and enclosure controls meaning; constraints in Z10_FLOCKS_PASTORAL decide whose version of reality dominates the room.",
+      "ripple_4_psychological": "Mask-filter therefore: the witness feels split between awe and panic, hearing beauty as pressure and process as fate.",
+      "ripple_children_seed": {
+        "continuation_prompt": "Because this ripple is true, what therefore follows without violating left-wall checks?",
+        "template": {
+          "parent_ref": "",
+          "child_id": "",
+          "therefore": "",
+          "evidence": [],
+          "checks": [
+            "no_leapfrogging",
+            "left_wall_check",
+            "concrete_causality"
+          ],
+          "children": []
+        }
+      }
+    },
+    "friction_extraction": {
+      "fracture_point": "Ripple 3 crushes Ripple 4 when institutional sequence forces an individual body to carry the cost of order.",
+      "pressure_contact": "scattered cots between | fleecy flocks whiten all the scene",
+      "narrative_start": "Start at the moment the public machine enters the throat of one witness.",
+      "ending_rule": "Do not resolve; leave momentum hot and unstable."
+    },
+    "resonance_note": "Core loop active: Drop Stone -> Trace Ripples -> Extract Friction -> Observe Plot."
+  },
+  "coverage": {
+    "required_elements": [
+      {
+        "element": "fair forests",
+        "covered": true
+      },
+      {
+        "element": "length of meads",
+        "covered": true
+      },
+      {
+        "element": "stalls and folds",
+        "covered": true
+      },
+      {
+        "element": "scattered cots between",
+        "covered": true
+      },
+      {
+        "element": "fleecy flocks whiten all the scene",
+        "covered": true
+      }
+    ],
+    "all_required_elements_covered": true,
+    "evaluation_checks": [
+      {
+        "check": "All required_elements included.",
+        "status": "pass"
+      },
+      {
+        "check": "Spatial coherence reads as map.",
+        "status": "pass"
+      }
+    ],
+    "state_tracking": {
+      "coverage_required_elements": "done",
+      "spatial_coherence": "done"
+    }
+  }
+}

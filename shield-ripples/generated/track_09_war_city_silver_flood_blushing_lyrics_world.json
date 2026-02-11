@@ -1,0 +1,168 @@
+{
+  "doc_id": "lyrics_world_09",
+  "source_track_file": "track_09_war_city_silver_flood_blushing.json",
+  "track_id": "09",
+  "title": "WAR CITY: SILVER FLOOD BLUSHING",
+  "zones": [
+    "Z5_CITY_WAR"
+  ],
+  "lyrics": {
+    "Intro": [
+      "WAR CITY: SILVER FLOOD BLUSHING in the siege-noise, first ripple breaks the still air.",
+      "War as abrupt state transition: surveillance -> misread safety -> slaughter -> chaos.",
+      "Stone into water, breath into rhythm, consequence into light.",
+      "No borrowed myths, no shortcut lore, only what this chamber can prove."
+    ],
+    "Verse 1": [
+      "leaguered town; one pillage, one burn; I mark it in iron time and keep the count exact.",
+      "townsmen silent care; secret ambush; therefore the floor shifts and the next fact arrives.",
+      "wives/children/parents trembling on turrets; no ornament, just pressure, motion, witness.",
+      "Pallas and Mars lead; gold garments/armor; superior by head; the ring remembers and refuses drift.",
+      "ambush beside silver flood; covered with shields; I set it hard so the next step has weight.",
+      "two spies watching stream for sheep/oxen; I mark it in iron time and keep the count exact."
+    ],
+    "Hook": [
+      "WAR / BLUSHING, echo it till the walls align.",
+      "No skipped chain, no fake jump-cut, only earned design.",
+      "From ripple to ripple the signal grows sharp, not kind.",
+      "WAR CITY: SILVER FLOOD BLUSHING - hold the line, keep the fire signed."
+    ],
+    "Verse 2": [
+      "white flocks; slow steers; two shepherd swains piping unaware; this is where the second wave starts pushing.",
+      "glittering squadron rush; hills of slaughter; causal chain tight, no leapfrogged scene.",
+      "flocks/herds bleeding; shepherds dead; we do not skip the body of the process.",
+      "bellowing oxen; besiegers rise; take horse; meet war; each clause lands like metal on stone.",
+      "silver flood blush with blood; now the chamber answers back in heat.",
+      "Tumult; Contention; Fate; dagger/captive; living foe bleeding; dragged dead; carcasses torn; this is where the second wave starts pushing."
+    ],
+    "Bridge": [
+      "Primary objective: Preserve ambush chain and end with silver flood blushing with blood.",
+      "Audio law: Tempo lurch: pastoral loop -> sudden rush, repeated.",
+      "Mutation lever stays live: Spies misread signs (cause changes) but required outcome intact.",
+      "Power meets witness at the fracture seam; the ending stays unclosed."
+    ],
+    "Chorus": [
+      "WAR in the left ear, BLUSHING in the right ear.",
+      "Ring holds the border while the center turns bright here.",
+      "We keep the clause concrete, no vapor, no decor.",
+      "Resonating ripples return with heavier truth than before."
+    ],
+    "Outro": [
+      "Fracture point opens where public force meets private breath.",
+      "I leave the conflict burning instead of gifting easy rest.",
+      "State carries forward: coverage_required_elements, order, contrast_present.",
+      "Next ripple waits inside this one; therefore we continue."
+    ],
+    "Ad-Libs": [
+      "WAR! BLUSHING!",
+      "NO SKIPPED STEPS!"
+    ]
+  },
+  "world_text": {
+    "stone": {
+      "premise": "War as abrupt state transition: surveillance -> misread safety -> slaughter -> chaos.",
+      "one_big_lie": "A shielded world can be rendered as a live track-map without losing bodily truth.",
+      "constraint": "War toggles calm pastoral to ambush violence + personified forces."
+    },
+    "ripples": {
+      "ripple_1_immediate": "Physical therefore: leaguered town; one pillage, one burn | townsmen silent care; secret ambush | wives/children/parents trembling on turrets; breath, metal, motion become measurable.",
+      "ripple_2_infrastructure": "Infrastructure therefore: zones Z5_CITY_WAR demand build logic via hoofbeats, reed pipe cut-off, shield scrape, filter opens red on blood. Field traces (distant shouting, gasp from turrets) keep the environment physically legible.",
+      "ripple_3_sociopolitical": "Power therefore: who controls sequence and enclosure controls meaning; constraints in Z5_CITY_WAR decide whose version of reality dominates the room.",
+      "ripple_4_psychological": "Mask-filter therefore: the witness feels split between awe and panic, hearing beauty as pressure and process as fate.",
+      "ripple_children_seed": {
+        "continuation_prompt": "Because this ripple is true, what therefore follows without violating left-wall checks?",
+        "template": {
+          "parent_ref": "",
+          "child_id": "",
+          "therefore": "",
+          "evidence": [],
+          "checks": [
+            "no_leapfrogging",
+            "left_wall_check",
+            "concrete_causality"
+          ],
+          "children": []
+        }
+      }
+    },
+    "friction_extraction": {
+      "fracture_point": "Ripple 3 crushes Ripple 4 when institutional sequence forces an individual body to carry the cost of order.",
+      "pressure_contact": "Pallas and Mars lead; gold garments/armor; superior by head | ambush beside silver flood; covered with shields | two spies watching stream for sheep/oxen",
+      "narrative_start": "Start at the moment the public machine enters the throat of one witness.",
+      "ending_rule": "Do not resolve; leave momentum hot and unstable."
+    },
+    "resonance_note": "Core loop active: Drop Stone -> Trace Ripples -> Extract Friction -> Observe Plot."
+  },
+  "coverage": {
+    "required_elements": [
+      {
+        "element": "leaguered town; one pillage, one burn",
+        "covered": true
+      },
+      {
+        "element": "townsmen silent care; secret ambush",
+        "covered": true
+      },
+      {
+        "element": "wives/children/parents trembling on turrets",
+        "covered": true
+      },
+      {
+        "element": "Pallas and Mars lead; gold garments/armor; superior by head",
+        "covered": true
+      },
+      {
+        "element": "ambush beside silver flood; covered with shields",
+        "covered": true
+      },
+      {
+        "element": "two spies watching stream for sheep/oxen",
+        "covered": true
+      },
+      {
+        "element": "white flocks; slow steers; two shepherd swains piping unaware",
+        "covered": true
+      },
+      {
+        "element": "glittering squadron rush; hills of slaughter",
+        "covered": true
+      },
+      {
+        "element": "flocks/herds bleeding; shepherds dead",
+        "covered": true
+      },
+      {
+        "element": "bellowing oxen; besiegers rise; take horse; meet war",
+        "covered": true
+      },
+      {
+        "element": "silver flood blush with blood",
+        "covered": true
+      },
+      {
+        "element": "Tumult; Contention; Fate; dagger/captive; living foe bleeding; dragged dead; carcasses torn",
+        "covered": true
+      }
+    ],
+    "all_required_elements_covered": true,
+    "evaluation_checks": [
+      {
+        "check": "All required_elements included.",
+        "status": "pass"
+      },
+      {
+        "check": "Causal order preserved.",
+        "status": "pass"
+      },
+      {
+        "check": "Calm->rush contrast occurs at least once.",
+        "status": "pass"
+      }
+    ],
+    "state_tracking": {
+      "coverage_required_elements": "done",
+      "order": "pass",
+      "contrast_present": "pass"
+    }
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "doc_id": "lyrics_world_11",
+  "source_track_file": "track_11_reapers_oak_shade.json",
+  "track_id": "11",
+  "title": "REAPERS / OAK-SHADE",
+  "zones": [
+    "Z7_HARVEST"
+  ],
+  "lyrics": {
+    "Intro": [
+      "REAPERS / OAK-SHADE in the resonant hall, first ripple breaks the still air.",
+      "Abundance as workflow culminating in shaded meal.",
+      "Stone into water, breath into rhythm, consequence into light.",
+      "No borrowed myths, no shortcut lore, only what this chamber can prove."
+    ],
+    "Verse 1": [
+      "field with waving grain; I mark it in iron time and keep the count exact.",
+      "reapers with bended sickles; therefore the floor shifts and the next fact arrives.",
+      "levelled swarths in ranks; sheaves heaped on sheaves; no ornament, just pressure, motion, witness.",
+      "mowers sweep; gatherers collect in bands; the ring remembers and refuses drift."
+    ],
+    "Hook": [
+      "REAPERS / SHADE, echo it till the walls align.",
+      "No skipped chain, no fake jump-cut, only earned design.",
+      "From ripple to ripple the signal grows sharp, not kind.",
+      "REAPERS / OAK-SHADE - hold the line, keep the fire signed."
+    ],
+    "Verse 2": [
+      "children carry brown sheaves (too short to gripe); this is where the second wave starts pushing.",
+      "rustic monarch watches with silent glee; causal chain tight, no leapfrogged scene.",
+      "banquet on turf beneath ample oak; we do not skip the body of the process.",
+      "victim ox; sturdy youth prepare; woman's care; each clause lands like metal on stone."
+    ],
+    "Bridge": [
+      "Primary objective: Preserve harvest assembly line and social roles.",
+      "Audio law: Rhythm densifies cutting->stacking->feast.",
+      "Mutation lever stays live: Shift narrator (child/mower/monarch), keep elements.",
+      "Power meets witness at the fracture seam; the ending stays unclosed."
+    ],
+    "Chorus": [
+      "REAPERS in the left ear, SHADE in the right ear.",
+      "Ring holds the border while the center turns bright here.",
+      "We keep the clause concrete, no vapor, no decor.",
+      "Resonating ripples return with heavier truth than before."
+    ],
+    "Outro": [
+      "Fracture point opens where public force meets private breath.",
+      "I leave the conflict burning instead of gifting easy rest.",
+      "State carries forward: coverage_required_elements, workflow_order.",
+      "Next ripple waits inside this one; therefore we continue."
+    ],
+    "Ad-Libs": [
+      "REAPERS! SHADE!",
+      "NO SKIPPED STEPS!"
+    ]
+  },
+  "world_text": {
+    "stone": {
+      "premise": "Abundance as workflow culminating in shaded meal.",
+      "one_big_lie": "A shielded world can be rendered as a live track-map without losing bodily truth.",
+      "constraint": "Harvest is pipeline: cut -> gather -> carry -> stack -> feast."
+    },
+    "ripples": {
+      "ripple_1_immediate": "Physical therefore: field with waving grain | reapers with bended sickles | levelled swarths in ranks; sheaves heaped on sheaves; breath, metal, motion become measurable.",
+      "ripple_2_infrastructure": "Infrastructure therefore: zones Z7_HARVEST demand build logic via sickle swish hats, stack thumps, oak-shade calm pad. Field traces (grain rustle, laughter under shade, plate set-down) keep the environment physically legible.",
+      "ripple_3_sociopolitical": "Power therefore: who controls sequence and enclosure controls meaning; constraints in Z7_HARVEST decide whose version of reality dominates the room.",
+      "ripple_4_psychological": "Mask-filter therefore: the witness feels split between awe and panic, hearing beauty as pressure and process as fate.",
+      "ripple_children_seed": {
+        "continuation_prompt": "Because this ripple is true, what therefore follows without violating left-wall checks?",
+        "template": {
+          "parent_ref": "",
+          "child_id": "",
+          "therefore": "",
+          "evidence": [],
+          "checks": [
+            "no_leapfrogging",
+            "left_wall_check",
+            "concrete_causality"
+          ],
+          "children": []
+        }
+      }
+    },
+    "friction_extraction": {
+      "fracture_point": "Ripple 3 crushes Ripple 4 when institutional sequence forces an individual body to carry the cost of order.",
+      "pressure_contact": "mowers sweep; gatherers collect in bands | children carry brown sheaves (too short to gripe) | rustic monarch watches with silent glee",
+      "narrative_start": "Start at the moment the public machine enters the throat of one witness.",
+      "ending_rule": "Do not resolve; leave momentum hot and unstable."
+    },
+    "resonance_note": "Core loop active: Drop Stone -> Trace Ripples -> Extract Friction -> Observe Plot."
+  },
+  "coverage": {
+    "required_elements": [
+      {
+        "element": "field with waving grain",
+        "covered": true
+      },
+      {
+        "element": "reapers with bended sickles",
+        "covered": true
+      },
+      {
+        "element": "levelled swarths in ranks; sheaves heaped on sheaves",
+        "covered": true
+      },
+      {
+        "element": "mowers sweep; gatherers collect in bands",
+        "covered": true
+      },
+      {
+        "element": "children carry brown sheaves (too short to gripe)",
+        "covered": true
+      },
+      {
+        "element": "rustic monarch watches with silent glee",
+        "covered": true
+      },
+      {
+        "element": "banquet on turf beneath ample oak",
+        "covered": true
+      },
+      {
+        "element": "victim ox; sturdy youth prepare; woman's care",
+        "covered": true
+      }
+    ],
+    "all_required_elements_covered": true,
+    "evaluation_checks": [
+      {
+        "check": "All required_elements included.",
+        "status": "pass"
+      },
+      {
+        "check": "Workflow order recognizable.",
+        "status": "pass"
+      }
+    ],
+    "state_tracking": {
+      "coverage_required_elements": "done",
+      "workflow_order": "pass"
+    }
+  }
+}

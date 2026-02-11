@@ -1,0 +1,264 @@
+{
+  "doc_id": "shield_ripple_15",
+  "schema_version": "1.0.0",
+  "source": {
+    "poem_path": "poem.md",
+    "source_constraint": "Only provided Pope excerpt content; no external lore or added mythology."
+  },
+  "track_prompt": {
+    "track_id": "15",
+    "title": "MOVING MAZE",
+    "zones": [
+      "Z11_DANCE_MAZE"
+    ],
+    "assumptions": [
+      "Dance is algorithmic transform sequence."
+    ],
+    "intent": "Kinetic algorithm: social order as choreography.",
+    "objective_primary": "Preserve dance description as sequence of transformations/perceptions.",
+    "deliverables": [
+      "Full lyrics: Intro, Verse 1, Hook, Verse 2, Bridge, Chorus, Outro"
+    ],
+    "style_invariants": [
+      "Original voice; no living-artist imitation.",
+      "High energy; hook emphasizes maze/ring/wheel/spokes."
+    ],
+    "required_elements": [
+      "seen in lofty Gnossus for the Cretan queen",
+      "Daedalean art; youths + maidens hand in hand",
+      "maids in linen simars; youths in glossy vest",
+      "locks with flowery wreath; swords gold; silver belts",
+      "rise/descend together; well-taught feet",
+      "oblique ways; confusedly regular moving maze",
+      "spring too swift for sight; blend flying ring",
+      "wheel whirls; single spokes lost",
+      "multitudes admire around",
+      "two tumblers in center; bend high/low",
+      "general songs end revel"
+    ],
+    "audio_design": {
+      "tempo_bpm": 124,
+      "palette": [
+        "rapid footwork percussion",
+        "spinning synth",
+        "crowd awe bed"
+      ],
+      "field_traces": [
+        "handclaps",
+        "shoe scuffs",
+        "crowd gasp"
+      ]
+    },
+    "eno_rule": "Tempo subtly accelerates each chorus; spokes-lost blur.",
+    "mutation_lever": "Bridge mantra on wheel/spokes while keeping all elements.",
+    "action_space_allowed": [
+      "transform sequencing",
+      "speed-blur language",
+      "group-center callouts"
+    ],
+    "evaluation_checks": [
+      "All required_elements included.",
+      "Movement reads as ordered transforms."
+    ],
+    "state_to_track": [
+      "coverage_required_elements",
+      "transform_sequence"
+    ]
+  },
+  "poml_ripple_orchestration": {
+    "Meta": {
+      "Engine_Name": "Tchaikovsky_Ripple_Simulator",
+      "Logic_Framework": "Recursive_Consequence_Modeling",
+      "Core_Loop": "Drop Stone -> Trace Ripples -> Extract Friction -> Observe Plot"
+    },
+    "System_Role": "You are a Ripple Architect. Follow one premise across recursive therefore-steps. Never skip causal layers.",
+    "Ripple_Process_Model": {
+      "Input_Layer": {
+        "name": "The_Stone",
+        "action": "Define the One Big Lie / track premise.",
+        "constraint": "Only one permitted Left-Wall violation."
+      },
+      "Processing_Layer": {
+        "name": "The_Ripples",
+        "Sequence": [
+          {
+            "id": "Ripple_1_Immediate",
+            "focus": "Biological & Physical Realities",
+            "prompt": "If [The_Stone] is true, what immediate physical/scientific therefore follows?"
+          },
+          {
+            "id": "Ripple_2_Infrastructure",
+            "focus": "Economic & Architectural Impact",
+            "prompt": "Because [Ripple_1] is true, how is the city/world physically built or sustained? Therefore?"
+          },
+          {
+            "id": "Ripple_3_Sociopolitical",
+            "focus": "Power Dynamics & Factionalism",
+            "prompt": "Because [Ripple_2] changed resources, who gains power and who loses it? Therefore?"
+          },
+          {
+            "id": "Ripple_4_Psychological",
+            "focus": "The Individual & The Numinous",
+            "prompt": "Because [Ripple_3] defines social order, how does the common Pawn Broker feel? Therefore?"
+          }
+        ]
+      },
+      "Output_Layer": {
+        "name": "Friction_Extraction",
+        "logic": [
+          "Identify where Ripple 3 (Power) crushes Ripple 4 (Individual).",
+          "This contact is the Fracture Point.",
+          "Narrative begins at the Fracture Point."
+        ]
+      }
+    },
+    "Validation_Rules": [
+      "No Leapfrogging: do not model society before biology/physics layer.",
+      "Left Wall Check: if a therefore violates known physics outside the Stone, recalculate.",
+      "Unearned Ending Rule: do not solve conflict; end in momentum and fire."
+    ],
+    "Sensory_Directive": "Describe final Fracture Point as panicky cacophony through the character Mask Filter at Ripple 4."
+  },
+  "recursive_ripple_tree": {
+    "recursion_controls": {
+      "max_depth": 8,
+      "branch_mode": "manual_or_auto",
+      "continuation_rule": "therefore_from_parent_only",
+      "left_wall_check": "Any child node violating known physics beyond Stone must be rejected and regenerated."
+    },
+    "root": {
+      "node_id": "S0_STONE",
+      "layer": "stone",
+      "focus": "One Big Lie / driving premise",
+      "status": "seeded",
+      "summary": "Kinetic algorithm: social order as choreography.",
+      "prompt_seed": "Preserve dance description as sequence of transformations/perceptions.",
+      "checks": [
+        "left_wall_check",
+        "no_new_facts",
+        "therefore_chain_only"
+      ],
+      "children": [
+        {
+          "node_id": "R1_IMMEDIATE",
+          "layer": "ripple_1_immediate",
+          "focus": "Physical/Sensory cause",
+          "status": "seeded",
+          "summary": "",
+          "prompt_seed": "If \"MOVING MAZE\" premise is true, immediate physical therefore is visible through: seen in lofty Gnossus for the Cretan queen; Daedalean art; youths + maidens hand in hand; maids in linen simars; youths in glossy vest.",
+          "checks": [
+            "physics_plausibility",
+            "concrete_objects_present"
+          ],
+          "child_spawn_template": {
+            "allowed": true,
+            "rule": "therefore_only",
+            "prompt": "Because [R1_IMMEDIATE.summary] is true, therefore what changes next in Physical/Sensory cause?",
+            "required_checks": [
+              "physics_plausibility",
+              "concrete_objects_present"
+            ],
+            "children": []
+          },
+          "children": [
+            {
+              "node_id": "R2_INFRASTRUCTURE",
+              "layer": "ripple_2_infrastructure",
+              "focus": "Systems/Architecture",
+              "status": "seeded",
+              "summary": "",
+              "prompt_seed": "Because R1 is true, staging and production infrastructure must satisfy: rapid footwork percussion, spinning synth.",
+              "checks": [
+                "resource_logic",
+                "sequence_integrity"
+              ],
+              "child_spawn_template": {
+                "allowed": true,
+                "rule": "therefore_only",
+                "prompt": "Because [R2_INFRASTRUCTURE.summary] is true, therefore what changes next in Systems/Architecture?",
+                "required_checks": [
+                  "resource_logic",
+                  "sequence_integrity"
+                ],
+                "children": []
+              },
+              "children": [
+                {
+                  "node_id": "R3_SOCIOPOLITICAL",
+                  "layer": "ripple_3_sociopolitical",
+                  "focus": "Power/Faction pressure",
+                  "status": "seeded",
+                  "summary": "",
+                  "prompt_seed": "Because R2 determines constraints, power narrative concentrates around zones Z11_DANCE_MAZE.",
+                  "checks": [
+                    "power_shift_explicit",
+                    "factional_pressure_clear"
+                  ],
+                  "child_spawn_template": {
+                    "allowed": true,
+                    "rule": "therefore_only",
+                    "prompt": "Because [R3_SOCIOPOLITICAL.summary] is true, therefore what changes next in Power/Faction pressure?",
+                    "required_checks": [
+                      "power_shift_explicit",
+                      "factional_pressure_clear"
+                    ],
+                    "children": []
+                  },
+                  "children": [
+                    {
+                      "node_id": "R4_PSYCHOLOGICAL",
+                      "layer": "ripple_4_psychological",
+                      "focus": "Character mask filter",
+                      "status": "seeded",
+                      "summary": "",
+                      "prompt_seed": "Because R3 defines order, write emotional lived state of one witness in panicky cacophony.",
+                      "checks": [
+                        "mask_filter_applied",
+                        "numinous_tension_present"
+                      ],
+                      "child_spawn_template": {
+                        "allowed": true,
+                        "rule": "therefore_only",
+                        "prompt": "Because [R4_PSYCHOLOGICAL.summary] is true, therefore what changes next in Character mask filter?",
+                        "required_checks": [
+                          "mask_filter_applied",
+                          "numinous_tension_present"
+                        ],
+                        "children": []
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "friction_extraction": {
+    "rule": "Locate where Ripple 3 power pressure crushes Ripple 4 individual psyche.",
+    "fracture_point": {
+      "status": "pending",
+      "candidate_prompt": "Find concrete collision in \"MOVING MAZE\" where social order forces private rupture."
+    },
+    "narrative_start_rule": "Begin narrative at fracture point; do not resolve conflict.",
+    "sensory_directive": "Describe fracture as panicky cacophony through track-specific mask filter."
+  },
+  "state_tracking": {
+    "coverage_required_elements": "pending",
+    "transform_sequence": "pending"
+  },
+  "continuation_hooks": {
+    "recurse_prompt": "Continue from any node by generating child nodes using therefore-only logic.",
+    "ripple_of_ripples_template": {
+      "parent_ref": "",
+      "child_id": "",
+      "therefore": "",
+      "evidence": [],
+      "checks": [],
+      "children": []
+    }
+  }
+}

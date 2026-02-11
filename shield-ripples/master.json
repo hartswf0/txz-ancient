@@ -1,0 +1,89 @@
+{
+  "docs": [
+    {
+      "track_id": "01",
+      "title": "WELCOME, GODDESS",
+      "file": "track_01_welcome_goddess.json"
+    },
+    {
+      "track_id": "02",
+      "title": "CRYSTAL DROPS",
+      "file": "track_02_crystal_drops.json"
+    },
+    {
+      "track_id": "03",
+      "title": "OATH: ENVIED ARMS",
+      "file": "track_03_oath_envied_arms.json"
+    },
+    {
+      "track_id": "04",
+      "title": "TWENTY FORGES",
+      "file": "track_04_twenty_forges.json"
+    },
+    {
+      "track_id": "05",
+      "title": "THREEFOLD RIM",
+      "file": "track_05_threefold_rim.json"
+    },
+    {
+      "track_id": "06",
+      "title": "AXLE OF SKY",
+      "file": "track_06_axle_of_sky.json"
+    },
+    {
+      "track_id": "07",
+      "title": "PEACE CITY: TORCH PROCESSION",
+      "file": "track_07_peace_city_torch_procession.json"
+    },
+    {
+      "track_id": "08",
+      "title": "LAW CITY: TWO TALENTS",
+      "file": "track_08_law_city_two_talents.json"
+    },
+    {
+      "track_id": "09",
+      "title": "WAR CITY: SILVER FLOOD BLUSHING",
+      "file": "track_09_war_city_silver_flood_blushing.json"
+    },
+    {
+      "track_id": "10",
+      "title": "SWEATING HIND (THIRD LABOR)",
+      "file": "track_10_sweating_hind_third_labor.json"
+    },
+    {
+      "track_id": "11",
+      "title": "REAPERS / OAK-SHADE",
+      "file": "track_11_reapers_oak_shade.json"
+    },
+    {
+      "track_id": "12",
+      "title": "VINEYARD / LINUS",
+      "file": "track_12_vineyard_linus.json"
+    },
+    {
+      "track_id": "13",
+      "title": "BULL / LIONS / NINE DOGS",
+      "file": "track_13_bull_lions_nine_dogs.json"
+    },
+    {
+      "track_id": "14",
+      "title": "FOLDS & FLEECE",
+      "file": "track_14_folds_fleece.json"
+    },
+    {
+      "track_id": "15",
+      "title": "MOVING MAZE",
+      "file": "track_15_moving_maze.json"
+    },
+    {
+      "track_id": "16",
+      "title": "OCEAN RING",
+      "file": "track_16_ocean_ring.json"
+    },
+    {
+      "track_id": "17",
+      "title": "BLAZING PRESENT",
+      "file": "track_17_blazing_present.json"
+    }
+  ]
+}

@@ -1,0 +1,261 @@
+{
+  "doc_id": "shield_ripple_17",
+  "schema_version": "1.0.0",
+  "source": {
+    "poem_path": "poem.md",
+    "source_constraint": "Only provided Pope excerpt content; no external lore or added mythology."
+  },
+  "track_prompt": {
+    "track_id": "17",
+    "title": "BLAZING PRESENT",
+    "zones": [
+      "Z13_ARMOR_DELIVERY"
+    ],
+    "assumptions": [
+      "After shield, remaining armor forged; Thetis departs like falcon."
+    ],
+    "intent": "Delivery & lift-off: artifact becomes fate courier.",
+    "objective_primary": "Enumerate forged kit and end with Thetis aerial departure bearing blazing present.",
+    "deliverables": [
+      "Full lyrics: Intro, Verse 1, Hook, Verse 2, Bridge, Chorus, Outro"
+    ],
+    "style_invariants": [
+      "Original voice; no living-artist imitation.",
+      "Finale energy: triumphant but fatalistic."
+    ],
+    "required_elements": [
+      "whatever a warrior requires also forged",
+      "cuirass outshone fires",
+      "greaves of ductile tin",
+      "helm with sculpture; golden crest",
+      "finished labor at Thetis feet",
+      "Thetis like falcon cuts aerial way",
+      "swift from Olympus snowy summit",
+      "bears blazing present through skies"
+    ],
+    "audio_design": {
+      "tempo_bpm": 98,
+      "palette": [
+        "bright metal fanfare",
+        "wind-rush risers",
+        "final anvil downbeat"
+      ],
+      "field_traces": [
+        "armor clink",
+        "wing/air whoosh",
+        "footstep into flight"
+      ]
+    },
+    "eno_rule": "Final chorus lifts octave; outro collapses to wind + one anvil.",
+    "mutation_lever": "Make Verse 2 entirely flight sequence; keep elements.",
+    "action_space_allowed": [
+      "enumeration -> launch sequence",
+      "handoff language",
+      "closing mantra"
+    ],
+    "evaluation_checks": [
+      "All required_elements included.",
+      "Ends with flight + blazing present final image."
+    ],
+    "state_to_track": [
+      "coverage_required_elements",
+      "final_image_present"
+    ]
+  },
+  "poml_ripple_orchestration": {
+    "Meta": {
+      "Engine_Name": "Tchaikovsky_Ripple_Simulator",
+      "Logic_Framework": "Recursive_Consequence_Modeling",
+      "Core_Loop": "Drop Stone -> Trace Ripples -> Extract Friction -> Observe Plot"
+    },
+    "System_Role": "You are a Ripple Architect. Follow one premise across recursive therefore-steps. Never skip causal layers.",
+    "Ripple_Process_Model": {
+      "Input_Layer": {
+        "name": "The_Stone",
+        "action": "Define the One Big Lie / track premise.",
+        "constraint": "Only one permitted Left-Wall violation."
+      },
+      "Processing_Layer": {
+        "name": "The_Ripples",
+        "Sequence": [
+          {
+            "id": "Ripple_1_Immediate",
+            "focus": "Biological & Physical Realities",
+            "prompt": "If [The_Stone] is true, what immediate physical/scientific therefore follows?"
+          },
+          {
+            "id": "Ripple_2_Infrastructure",
+            "focus": "Economic & Architectural Impact",
+            "prompt": "Because [Ripple_1] is true, how is the city/world physically built or sustained? Therefore?"
+          },
+          {
+            "id": "Ripple_3_Sociopolitical",
+            "focus": "Power Dynamics & Factionalism",
+            "prompt": "Because [Ripple_2] changed resources, who gains power and who loses it? Therefore?"
+          },
+          {
+            "id": "Ripple_4_Psychological",
+            "focus": "The Individual & The Numinous",
+            "prompt": "Because [Ripple_3] defines social order, how does the common Pawn Broker feel? Therefore?"
+          }
+        ]
+      },
+      "Output_Layer": {
+        "name": "Friction_Extraction",
+        "logic": [
+          "Identify where Ripple 3 (Power) crushes Ripple 4 (Individual).",
+          "This contact is the Fracture Point.",
+          "Narrative begins at the Fracture Point."
+        ]
+      }
+    },
+    "Validation_Rules": [
+      "No Leapfrogging: do not model society before biology/physics layer.",
+      "Left Wall Check: if a therefore violates known physics outside the Stone, recalculate.",
+      "Unearned Ending Rule: do not solve conflict; end in momentum and fire."
+    ],
+    "Sensory_Directive": "Describe final Fracture Point as panicky cacophony through the character Mask Filter at Ripple 4."
+  },
+  "recursive_ripple_tree": {
+    "recursion_controls": {
+      "max_depth": 8,
+      "branch_mode": "manual_or_auto",
+      "continuation_rule": "therefore_from_parent_only",
+      "left_wall_check": "Any child node violating known physics beyond Stone must be rejected and regenerated."
+    },
+    "root": {
+      "node_id": "S0_STONE",
+      "layer": "stone",
+      "focus": "One Big Lie / driving premise",
+      "status": "seeded",
+      "summary": "Delivery & lift-off: artifact becomes fate courier.",
+      "prompt_seed": "Enumerate forged kit and end with Thetis aerial departure bearing blazing present.",
+      "checks": [
+        "left_wall_check",
+        "no_new_facts",
+        "therefore_chain_only"
+      ],
+      "children": [
+        {
+          "node_id": "R1_IMMEDIATE",
+          "layer": "ripple_1_immediate",
+          "focus": "Physical/Sensory cause",
+          "status": "seeded",
+          "summary": "",
+          "prompt_seed": "If \"BLAZING PRESENT\" premise is true, immediate physical therefore is visible through: whatever a warrior requires also forged; cuirass outshone fires; greaves of ductile tin.",
+          "checks": [
+            "physics_plausibility",
+            "concrete_objects_present"
+          ],
+          "child_spawn_template": {
+            "allowed": true,
+            "rule": "therefore_only",
+            "prompt": "Because [R1_IMMEDIATE.summary] is true, therefore what changes next in Physical/Sensory cause?",
+            "required_checks": [
+              "physics_plausibility",
+              "concrete_objects_present"
+            ],
+            "children": []
+          },
+          "children": [
+            {
+              "node_id": "R2_INFRASTRUCTURE",
+              "layer": "ripple_2_infrastructure",
+              "focus": "Systems/Architecture",
+              "status": "seeded",
+              "summary": "",
+              "prompt_seed": "Because R1 is true, staging and production infrastructure must satisfy: bright metal fanfare, wind-rush risers.",
+              "checks": [
+                "resource_logic",
+                "sequence_integrity"
+              ],
+              "child_spawn_template": {
+                "allowed": true,
+                "rule": "therefore_only",
+                "prompt": "Because [R2_INFRASTRUCTURE.summary] is true, therefore what changes next in Systems/Architecture?",
+                "required_checks": [
+                  "resource_logic",
+                  "sequence_integrity"
+                ],
+                "children": []
+              },
+              "children": [
+                {
+                  "node_id": "R3_SOCIOPOLITICAL",
+                  "layer": "ripple_3_sociopolitical",
+                  "focus": "Power/Faction pressure",
+                  "status": "seeded",
+                  "summary": "",
+                  "prompt_seed": "Because R2 determines constraints, power narrative concentrates around zones Z13_ARMOR_DELIVERY.",
+                  "checks": [
+                    "power_shift_explicit",
+                    "factional_pressure_clear"
+                  ],
+                  "child_spawn_template": {
+                    "allowed": true,
+                    "rule": "therefore_only",
+                    "prompt": "Because [R3_SOCIOPOLITICAL.summary] is true, therefore what changes next in Power/Faction pressure?",
+                    "required_checks": [
+                      "power_shift_explicit",
+                      "factional_pressure_clear"
+                    ],
+                    "children": []
+                  },
+                  "children": [
+                    {
+                      "node_id": "R4_PSYCHOLOGICAL",
+                      "layer": "ripple_4_psychological",
+                      "focus": "Character mask filter",
+                      "status": "seeded",
+                      "summary": "",
+                      "prompt_seed": "Because R3 defines order, write emotional lived state of one witness in panicky cacophony.",
+                      "checks": [
+                        "mask_filter_applied",
+                        "numinous_tension_present"
+                      ],
+                      "child_spawn_template": {
+                        "allowed": true,
+                        "rule": "therefore_only",
+                        "prompt": "Because [R4_PSYCHOLOGICAL.summary] is true, therefore what changes next in Character mask filter?",
+                        "required_checks": [
+                          "mask_filter_applied",
+                          "numinous_tension_present"
+                        ],
+                        "children": []
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "friction_extraction": {
+    "rule": "Locate where Ripple 3 power pressure crushes Ripple 4 individual psyche.",
+    "fracture_point": {
+      "status": "pending",
+      "candidate_prompt": "Find concrete collision in \"BLAZING PRESENT\" where social order forces private rupture."
+    },
+    "narrative_start_rule": "Begin narrative at fracture point; do not resolve conflict.",
+    "sensory_directive": "Describe fracture as panicky cacophony through track-specific mask filter."
+  },
+  "state_tracking": {
+    "coverage_required_elements": "pending",
+    "final_image_present": "pending"
+  },
+  "continuation_hooks": {
+    "recurse_prompt": "Continue from any node by generating child nodes using therefore-only logic.",
+    "ripple_of_ripples_template": {
+      "parent_ref": "",
+      "child_id": "",
+      "therefore": "",
+      "evidence": [],
+      "checks": [],
+      "children": []
+    }
+  }
+}

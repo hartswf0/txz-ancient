@@ -1,0 +1,143 @@
+{
+  "doc_id": "lyrics_world_13",
+  "source_track_file": "track_13_bull_lions_nine_dogs.json",
+  "track_id": "13",
+  "title": "BULL / LIONS / NINE DOGS",
+  "zones": [
+    "Z9_HERDS_LIONS"
+  ],
+  "lyrics": {
+    "Intro": [
+      "BULL / LIONS / NINE DOGS in the resonant hall, first ripple breaks the still air.",
+      "Wild interruption: order meets violent inevitability.",
+      "Stone into water, breath into rhythm, consequence into light.",
+      "No borrowed myths, no shortcut lore, only what this chamber can prove."
+    ],
+    "Verse 1": [
+      "herds of oxen march; horns high; low in gold; I mark it in iron time and keep the count exact.",
+      "meadows by sounding shores; rapid torrent through rushes; therefore the floor shifts and the next fact arrives.",
+      "four golden herdsmen guardians; no ornament, just pressure, motion, witness.",
+      "nine sour dogs; the ring remembers and refuses drift."
+    ],
+    "Hook": [
+      "BULL / DOGS, echo it till the walls align.",
+      "No skipped chain, no fake jump-cut, only earned design.",
+      "From ripple to ripple the signal grows sharp, not kind.",
+      "BULL / LIONS / NINE DOGS - hold the line, keep the fire signed."
+    ],
+    "Verse 2": [
+      "two lions rush from wood; seize bull; this is where the second wave starts pushing.",
+      "bull roars; dogs/men in vain; causal chain tight, no leapfrogged scene.",
+      "lions tear flesh; drink sable blood; we do not skip the body of the process.",
+      "dogs desert prey; dread; bay at distance; each clause lands like metal on stone."
+    ],
+    "Bridge": [
+      "Primary objective: Preserve predation sequence and failure cascade (in vain -> distance bay).",
+      "Audio law: Dynamics jump at lions rush; drop to distance on bay.",
+      "Mutation lever stays live: Dog POV while preserving events.",
+      "Power meets witness at the fracture seam; the ending stays unclosed."
+    ],
+    "Chorus": [
+      "BULL in the left ear, DOGS in the right ear.",
+      "Ring holds the border while the center turns bright here.",
+      "We keep the clause concrete, no vapor, no decor.",
+      "Resonating ripples return with heavier truth than before."
+    ],
+    "Outro": [
+      "Fracture point opens where public force meets private breath.",
+      "I leave the conflict burning instead of gifting easy rest.",
+      "State carries forward: coverage_required_elements, cascade_present.",
+      "Next ripple waits inside this one; therefore we continue."
+    ],
+    "Ad-Libs": [
+      "BULL! DOGS!",
+      "NO SKIPPED STEPS!"
+    ]
+  },
+  "world_text": {
+    "stone": {
+      "premise": "Wild interruption: order meets violent inevitability.",
+      "one_big_lie": "A shielded world can be rendered as a live track-map without losing bodily truth.",
+      "constraint": "Predation scene: guardians fail to stop lions; fear propagates."
+    },
+    "ripples": {
+      "ripple_1_immediate": "Physical therefore: herds of oxen march; horns high; low in gold | meadows by sounding shores; rapid torrent through rushes | four golden herdsmen guardians; breath, metal, motion become measurable.",
+      "ripple_2_infrastructure": "Infrastructure therefore: zones Z9_HERDS_LIONS demand build logic via torrent roar sub, snapping percussion, distant dog-bark. Field traces (rushes wind, hoof stomps, far baying) keep the environment physically legible.",
+      "ripple_3_sociopolitical": "Power therefore: who controls sequence and enclosure controls meaning; constraints in Z9_HERDS_LIONS decide whose version of reality dominates the room.",
+      "ripple_4_psychological": "Mask-filter therefore: the witness feels split between awe and panic, hearing beauty as pressure and process as fate.",
+      "ripple_children_seed": {
+        "continuation_prompt": "Because this ripple is true, what therefore follows without violating left-wall checks?",
+        "template": {
+          "parent_ref": "",
+          "child_id": "",
+          "therefore": "",
+          "evidence": [],
+          "checks": [
+            "no_leapfrogging",
+            "left_wall_check",
+            "concrete_causality"
+          ],
+          "children": []
+        }
+      }
+    },
+    "friction_extraction": {
+      "fracture_point": "Ripple 3 crushes Ripple 4 when institutional sequence forces an individual body to carry the cost of order.",
+      "pressure_contact": "nine sour dogs | two lions rush from wood; seize bull | bull roars; dogs/men in vain",
+      "narrative_start": "Start at the moment the public machine enters the throat of one witness.",
+      "ending_rule": "Do not resolve; leave momentum hot and unstable."
+    },
+    "resonance_note": "Core loop active: Drop Stone -> Trace Ripples -> Extract Friction -> Observe Plot."
+  },
+  "coverage": {
+    "required_elements": [
+      {
+        "element": "herds of oxen march; horns high; low in gold",
+        "covered": true
+      },
+      {
+        "element": "meadows by sounding shores; rapid torrent through rushes",
+        "covered": true
+      },
+      {
+        "element": "four golden herdsmen guardians",
+        "covered": true
+      },
+      {
+        "element": "nine sour dogs",
+        "covered": true
+      },
+      {
+        "element": "two lions rush from wood; seize bull",
+        "covered": true
+      },
+      {
+        "element": "bull roars; dogs/men in vain",
+        "covered": true
+      },
+      {
+        "element": "lions tear flesh; drink sable blood",
+        "covered": true
+      },
+      {
+        "element": "dogs desert prey; dread; bay at distance",
+        "covered": true
+      }
+    ],
+    "all_required_elements_covered": true,
+    "evaluation_checks": [
+      {
+        "check": "All required_elements included.",
+        "status": "pass"
+      },
+      {
+        "check": "Failure cascade explicit.",
+        "status": "pass"
+      }
+    ],
+    "state_tracking": {
+      "coverage_required_elements": "done",
+      "cascade_present": "pass"
+    }
+  }
+}

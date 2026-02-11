@@ -1,0 +1,79 @@
+{
+  "generated_at": "2026-02-11T08:04:56.326Z",
+  "source_dir": "WAV_waves",
+  "count": 8,
+  "tracks": [
+    {
+      "id": "wav_01",
+      "file": "Achilles_Shield_Spatial_Track_1_Prologue__The_Mother's_Sorrow.wav",
+      "path": "./WAV_waves/Achilles_Shield_Spatial_Track_1_Prologue__The_Mother's_Sorrow.wav",
+      "track_number": 1,
+      "title": "Achilles Shield Spatial Track 1 Prologue The Mother's Sorrow",
+      "slug": "achilles_shield_spatial_track_1_prologue_the_mother_s_sorrow",
+      "bytes": 1951290
+    },
+    {
+      "id": "wav_02",
+      "file": "Achilles_Shield_Spatial_Track_2_The_Father_of_Fires.wav",
+      "path": "./WAV_waves/Achilles_Shield_Spatial_Track_2_The_Father_of_Fires.wav",
+      "track_number": 2,
+      "title": "Achilles Shield Spatial Track 2 The Father of Fires",
+      "slug": "achilles_shield_spatial_track_2_the_father_of_fires",
+      "bytes": 2356410
+    },
+    {
+      "id": "wav_03",
+      "file": "Achilles_Shield_Spatial_Track_3_The_Celestial_Core.wav",
+      "path": "./WAV_waves/Achilles_Shield_Spatial_Track_3_The_Celestial_Core.wav",
+      "track_number": 3,
+      "title": "Achilles Shield Spatial Track 3 The Celestial Core",
+      "slug": "achilles_shield_spatial_track_3_the_celestial_core",
+      "bytes": 2112570
+    },
+    {
+      "id": "wav_04",
+      "file": "Achilles_Shield_Spatial_Track_4_Cities_of_Peace_and_War.wav",
+      "path": "./WAV_waves/Achilles_Shield_Spatial_Track_4_Cities_of_Peace_and_War.wav",
+      "track_number": 4,
+      "title": "Achilles Shield Spatial Track 4 Cities of Peace and War",
+      "slug": "achilles_shield_spatial_track_4_cities_of_peace_and_war",
+      "bytes": 2431290
+    },
+    {
+      "id": "wav_05",
+      "file": "Achilles_Shield_Spatial_Track_5_The_Labour_of_the_Hind.wav",
+      "path": "./WAV_waves/Achilles_Shield_Spatial_Track_5_The_Labour_of_the_Hind.wav",
+      "track_number": 5,
+      "title": "Achilles Shield Spatial Track 5 The Labour of the Hind",
+      "slug": "achilles_shield_spatial_track_5_the_labour_of_the_hind",
+      "bytes": 1613370
+    },
+    {
+      "id": "wav_06",
+      "file": "Achilles_Shield_Spatial_Track_6_The_Vineyard_&_The_Herd.wav",
+      "path": "./WAV_waves/Achilles_Shield_Spatial_Track_6_The_Vineyard_%26_The_Herd.wav",
+      "track_number": 6,
+      "title": "Achilles Shield Spatial Track 6 The Vineyard & The Herd",
+      "slug": "achilles_shield_spatial_track_6_the_vineyard_the_herd",
+      "bytes": 1770810
+    },
+    {
+      "id": "wav_07",
+      "file": "Achilles_Shield_Spatial_Track_7_The_Dance_of_Gnossus.wav",
+      "path": "./WAV_waves/Achilles_Shield_Spatial_Track_7_The_Dance_of_Gnossus.wav",
+      "track_number": 7,
+      "title": "Achilles Shield Spatial Track 7 The Dance of Gnossus",
+      "slug": "achilles_shield_spatial_track_7_the_dance_of_gnossus",
+      "bytes": 1920570
+    },
+    {
+      "id": "wav_08",
+      "file": "Achilles_Shield_Spatial_Track_8_The_Ocean_Stream.wav",
+      "path": "./WAV_waves/Achilles_Shield_Spatial_Track_8_The_Ocean_Stream.wav",
+      "track_number": 8,
+      "title": "Achilles Shield Spatial Track 8 The Ocean Stream",
+      "slug": "achilles_shield_spatial_track_8_the_ocean_stream",
+      "bytes": 1363770
+    }
+  ]
+}

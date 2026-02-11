@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>TXZ // Operating Hub</title>
+  <style>
+    :root {
+      --bg: #04060c;
+      --bg2: #090f1f;
+      --panel: rgba(13, 18, 33, 0.88);
+      --panel-solid: #121a2f;
+      --line: #25324f;
+      --line-soft: rgba(88, 123, 198, 0.28);
+      --text: #ebf1ff;
+      --muted: #9baad2;
+      --accent: #49dcff;
+      --good: #89f8b5;
+      --warn: #ffbf66;
+      --nav-col: 42%;
+      --radius: 10px;
+      --shadow: 0 10px 40px rgba(0, 0, 0, 0.34);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 10% 0%, #18254b 0%, var(--bg) 40%, #020308 100%);
+      color: var(--text);
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .crt {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.12;
+      background: linear-gradient(rgba(255,255,255,0.02) 50%, rgba(0,0,0,0.08) 50%);
+      background-size: 100% 4px;
+      z-index: 0;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 16px;
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .window {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(73,220,255,0.06), rgba(73,220,255,0.01)), var(--panel);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .window-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(9, 14, 27, 0.96);
+    }
+
+    .lights {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .light {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+
+    .light.red { background: #f16b6b; }
+    .light.yellow { background: #f5bd5a; }
+    .light.green { background: #6be79f; }
+
+    .head-title {
+      font-size: 12px;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      color: #d8e5ff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .head-sub {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .hero {
+      padding: 12px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.9px;
+    }
+
+    .sub {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+      max-width: 72ch;
+    }
+
+    .launches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .workbench {
+      display: grid;
+      grid-template-columns: var(--nav-col) minmax(0, 1fr);
+      gap: 10px;
+      min-height: 72vh;
+    }
+
+    .workbench.mobile-nav-collapsed {
+      grid-template-columns: 1fr;
+    }
+
+    .workbench.mobile-nav-collapsed .nav-pane {
+      display: none;
+    }
+
+    .workbench.mobile-nav-collapsed .preview-pane {
+      min-height: 78vh;
+    }
+
+    .pane {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--panel);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pane-head {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(12, 17, 31, 0.96);
+    }
+
+    .pane-title {
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: #dbe8ff;
+      text-transform: uppercase;
+    }
+
+    .pane-count {
+      font-size: 10px;
+      color: var(--good);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .pane-body {
+      padding: 8px;
+      overflow: auto;
+      min-height: 0;
+    }
+
+    .category {
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: rgba(10, 15, 28, 0.8);
+      overflow: hidden;
+    }
+
+    .category:last-child { margin-bottom: 0; }
+
+    .category-head {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid var(--line-soft);
+      background: rgba(22, 31, 55, 0.45);
+      color: #e9f0ff;
+      text-align: left;
+      padding: 8px 9px;
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .category-head:hover { color: var(--accent); }
+
+    .category-list {
+      list-style: none;
+      margin: 0;
+      padding: 6px;
+      max-height: 220px;
+      overflow: auto;
+    }
+
+    .entry {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+      margin-bottom: 4px;
+    }
+
+    .entry:last-child { margin-bottom: 0; }
+
+    .entry-main,
+    .entry-open,
+    .btn,
+    .pill {
+      border: 1px solid var(--line);
+      background: rgba(18, 27, 49, 0.72);
+      color: var(--text);
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 11px;
+      letter-spacing: 0.4px;
+      min-height: 34px;
+      transition: 0.2s;
+    }
+
+    .entry-main {
+      flex: 1;
+      text-align: left;
+      cursor: pointer;
+      padding: 7px 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .entry-open {
+      cursor: pointer;
+      width: 42px;
+      flex: 0 0 auto;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #c7d6ff;
+      font-size: 12px;
+    }
+
+    .entry-main:hover,
+    .entry-open:hover,
+    .btn:hover,
+    .pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(73, 220, 255, 0.11);
+    }
+
+    .entry-main.active {
+      border-color: rgba(73, 220, 255, 0.8);
+      color: #e8f9ff;
+      background: linear-gradient(180deg, rgba(73,220,255,0.22), rgba(73,220,255,0.08));
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      padding: 8px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(9, 14, 27, 0.92);
+    }
+
+    .toolbar-left {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .preview-path {
+      font-size: 12px;
+      color: #ddedff;
+      word-break: break-all;
+      line-height: 1.35;
+    }
+
+    .preview-meta {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toolbar-right {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn,
+    .pill {
+      cursor: pointer;
+      text-decoration: none;
+      padding: 8px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.9px;
+      min-height: 36px;
+      touch-action: manipulation;
+    }
+
+    .btn.active,
+    .pill.active {
+      border-color: rgba(73,220,255,0.9);
+      color: #edfcff;
+      background: rgba(73,220,255,0.16);
+    }
+
+    .slider-rack {
+      border-bottom: 1px solid var(--line);
+      background: rgba(8, 12, 22, 0.96);
+      padding: 7px 8px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .slider-cell {
+      min-width: 0;
+      background: rgba(16, 23, 40, 0.75);
+      border: 1px solid var(--line-soft);
+      border-radius: 7px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .slider-label {
+      font-size: 9px;
+      color: #a7b9e5;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 18px;
+      background: transparent;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    input[type="range"]:focus { outline: none; }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 3px;
+      background: linear-gradient(90deg, rgba(73,220,255,0.38), rgba(73,220,255,0.95));
+      border-radius: 999px;
+      border: 1px solid rgba(73,220,255,0.24);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      margin-top: -6px;
+      border-radius: 50%;
+      border: 1px solid rgba(73,220,255,0.95);
+      background: radial-gradient(circle at 40% 30%, #edffff 0%, #6ce8ff 55%, #19b6ff 100%);
+      box-shadow: 0 0 0 3px rgba(73,220,255,0.16);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 3px;
+      background: linear-gradient(90deg, rgba(73,220,255,0.38), rgba(73,220,255,0.95));
+      border-radius: 999px;
+      border: 1px solid rgba(73,220,255,0.24);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(73,220,255,0.95);
+      background: radial-gradient(circle at 40% 30%, #edffff 0%, #6ce8ff 55%, #19b6ff 100%);
+      box-shadow: 0 0 0 3px rgba(73,220,255,0.16);
+    }
+
+    .viewport {
+      position: relative;
+      min-height: 300px;
+      height: 100%;
+      background: linear-gradient(180deg, rgba(10, 15, 29, 0.96), rgba(7, 10, 20, 0.95));
+      overflow: hidden;
+    }
+
+    .iframe-wrap {
+      position: absolute;
+      inset: 0;
+      transform-origin: top left;
+      overflow: hidden;
+      background: #02040a;
+    }
+
+    .preview-frame {
+      border: 0;
+      width: 100%;
+      height: 100%;
+      background: #02040a;
+    }
+
+    .text-wrap {
+      position: absolute;
+      inset: 0;
+      display: none;
+      overflow: auto;
+      padding: 12px;
+      color: #e9f1ff;
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: linear-gradient(180deg, rgba(10,15,29,0.96), rgba(7,10,20,0.95));
+    }
+
+    .text-wrap.active { display: block; }
+
+    .text-wrap code,
+    .text-wrap pre {
+      margin: 0;
+      font: inherit;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .audio-wrap {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      display: none;
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      background: rgba(9, 14, 27, 0.95);
+      padding: 10px;
+      gap: 8px;
+      flex-direction: column;
+    }
+
+    .audio-wrap.active { display: flex; }
+
+    .audio-wrap audio {
+      width: 100%;
+      min-height: 34px;
+    }
+
+    .status {
+      padding: 7px 10px;
+      border-top: 1px solid var(--line);
+      background: rgba(8, 12, 22, 0.96);
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mobile-only {
+      display: none;
+    }
+
+    .footer {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel-solid);
+      padding: 8px 10px;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.6px;
+      line-height: 1.45;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 1100px) {
+      .workbench {
+        grid-template-columns: 1fr;
+        min-height: 0;
+      }
+
+      .pane.nav-pane {
+        max-height: 42vh;
+      }
+
+      .pane.preview-pane {
+        min-height: 50vh;
+      }
+
+      .mobile-only {
+        display: inline-flex;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .shell {
+        padding: 8px;
+        gap: 8px;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .title { font-size: 18px; }
+      .sub { font-size: 11px; }
+
+      .launches {
+        justify-content: flex-start;
+      }
+
+      .pill {
+        flex: 1 1 calc(50% - 6px);
+        min-height: 40px;
+      }
+
+      .slider-rack {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar-right {
+        justify-content: flex-start;
+      }
+
+      .pane.nav-pane {
+        max-height: 48vh;
+      }
+
+      .btn,
+      .pill {
+        min-height: 42px;
+        font-size: 11px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .head-title {
+        font-size: 11px;
+      }
+
+      .head-sub {
+        font-size: 9px;
+      }
+
+      .launches {
+        width: 100%;
+      }
+
+      .pill {
+        flex: 1 1 100%;
+      }
+
+      .slider-rack {
+        grid-template-columns: 1fr;
+      }
+
+      .entry-main,
+      .entry-open {
+        min-height: 46px;
+      }
+
+      .pane.nav-pane {
+        max-height: 52vh;
+      }
+
+      .viewport {
+        min-height: 54vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="crt"></div>
+  <main class="shell">
+    <section class="window">
+      <header class="window-head">
+        <div class="lights" aria-hidden="true">
+          <span class="light red"></span>
+          <span class="light yellow"></span>
+          <span class="light green"></span>
+        </div>
+        <div class="head-title">TXZ // OPERATING HUB</div>
+        <div class="head-sub">REAL HUB MODE</div>
+      </header>
+      <div class="hero">
+        <div>
+          <h1 class="title">TXZ File + Interface Operating Surface</h1>
+          <div class="sub">
+            Mobile-first dashboard for all interfaces, datasets, docs, and generators.
+            Select any file to preview it in place (iframe/text/audio) and open externally when needed.
+          </div>
+        </div>
+        <nav class="launches" aria-label="Quick launches">
+          <a class="pill" href="index-real.html" target="_blank">index-real</a>
+          <a class="pill" href="txz-shield.html" target="_blank">txz-shield</a>
+          <a class="pill" href="txa-shield.html" target="_blank">txa-shield</a>
+          <a class="pill" href="shield-tuner.html" target="_blank">shield-tuner</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="workbench">
+      <section class="pane nav-pane">
+        <header class="pane-head">
+          <div class="pane-title">Navigator</div>
+          <div class="pane-count" id="total-count">0 files</div>
+          <button class="btn mobile-only" id="btn-nav-collapse" type="button">Hide Nav</button>
+        </header>
+        <div class="pane-body" id="nav-root"></div>
+      </section>
+
+      <section class="pane preview-pane">
+        <header class="pane-head">
+          <div class="pane-title">Preview</div>
+          <div class="pane-count" id="preview-kind">idle</div>
+          <button class="btn mobile-only" id="btn-nav-open" type="button">Show Nav</button>
+        </header>
+
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="preview-path" id="preview-path">No file selected</div>
+            <div class="preview-meta" id="preview-meta">Select an item from Navigator</div>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn" id="btn-mode-iframe">MODE: IFRAME</button>
+            <button class="btn" id="btn-mode-text">MODE: TEXT</button>
+            <button class="btn" id="btn-wrap">WRAP: ON</button>
+            <a class="btn" id="btn-open" href="#" target="_blank" rel="noopener noreferrer">OPEN NEW</a>
+            <button class="btn" id="btn-copy">COPY PATH</button>
+          </div>
+        </div>
+
+        <div class="slider-rack">
+          <div class="slider-cell">
+            <label class="slider-label" for="split-slider">Pane Split <span id="split-val">42%</span></label>
+            <input id="split-slider" type="range" min="28" max="62" step="1" value="42">
+          </div>
+          <div class="slider-cell">
+            <label class="slider-label" for="zoom-slider">Iframe Zoom <span id="zoom-val">100%</span></label>
+            <input id="zoom-slider" type="range" min="70" max="130" step="1" value="100">
+          </div>
+          <div class="slider-cell">
+            <label class="slider-label" for="text-slider">Text Size <span id="text-val">13px</span></label>
+            <input id="text-slider" type="range" min="11" max="20" step="1" value="13">
+          </div>
+          <div class="slider-cell">
+            <label class="slider-label" for="opacity-slider">Overlay <span id="opacity-val">100%</span></label>
+            <input id="opacity-slider" type="range" min="75" max="100" step="1" value="100">
+          </div>
+        </div>
+
+        <div class="viewport" id="viewport">
+          <div class="iframe-wrap" id="iframe-wrap">
+            <iframe class="preview-frame" id="preview-frame" title="File preview"></iframe>
+          </div>
+          <pre class="text-wrap" id="text-wrap"><code id="text-code">Select an item to preview.</code></pre>
+          <div class="audio-wrap" id="audio-wrap">
+            <div class="preview-meta" id="audio-meta">Audio preview</div>
+            <audio id="audio-preview" controls preload="metadata"></audio>
+          </div>
+        </div>
+
+        <div class="status" id="status-line">READY</div>
+      </section>
+    </section>
+
+    <section class="footer">
+      index.html points to hub.html. This hub is the canonical operating surface for TXZ.
+    </section>
+  </main>
+
+  <script>
+    const categories = [
+      {
+        id: 'html',
+        title: 'HTML Interfaces',
+        files: [
+          'index.html',
+          'hub.html',
+          'index-real.html',
+          'txz-shield.html',
+          'txa-shield.html',
+          'shield-tuner.html'
+        ]
+      },
+      {
+        id: 'json',
+        title: 'Data JSON',
+        files: [
+          'WAV_waves/manifest.json',
+          'WAV_waves/phoneme_map.json',
+          'WAV_waves/shield_tuner_dataset.json',
+          'shield-ripples/master.json',
+          'shield-ripples/index.json',
+          'shield-ripples/generated/master_lyrics_world.json',
+          'shield-ripples/final-production-kit/10_track_prompt_pack.json',
+          'shield-ripples/final-production-kit/album_10_tracks_full.json',
+          'shield-ripples/track_01_welcome_goddess.json',
+          'shield-ripples/track_02_crystal_drops.json',
+          'shield-ripples/track_03_oath_envied_arms.json',
+          'shield-ripples/track_04_twenty_forges.json',
+          'shield-ripples/track_05_threefold_rim.json',
+          'shield-ripples/track_06_axle_of_sky.json',
+          'shield-ripples/track_07_peace_city_torch_procession.json',
+          'shield-ripples/track_08_law_city_two_talents.json',
+          'shield-ripples/track_09_war_city_silver_flood_blushing.json',
+          'shield-ripples/track_10_sweating_hind_third_labor.json',
+          'shield-ripples/track_11_reapers_oak_shade.json',
+          'shield-ripples/track_12_vineyard_linus.json',
+          'shield-ripples/track_13_bull_lions_nine_dogs.json',
+          'shield-ripples/track_14_folds_fleece.json',
+          'shield-ripples/track_15_moving_maze.json',
+          'shield-ripples/track_16_ocean_ring.json',
+          'shield-ripples/track_17_blazing_present.json'
+        ]
+      },
+      {
+        id: 'md',
+        title: 'Docs / Lyrics (MD)',
+        files: [
+          'poem.md',
+          'TXA_SHIELD_ALPHA_PRIME.md',
+          'TXZ_SHIELD_ARCHITECTURE.md',
+          'shield-of-achilles-single.md',
+          'shield-albums/README.md',
+          'shield-ripples/generated/README.md',
+          'shield-ripples/final-production-kit/README.md',
+          'shield-ripples/final-production-kit/master_lyrics_prompt.md',
+          'shield-ripples/final-production-kit/master_musical_dna_prompt.md',
+          'shield-ripples/final-production-kit/10_track_prompt_pack.md',
+          'shield-ripples/final-production-kit/album_10_tracks_full.md'
+        ]
+      },
+      {
+        id: 'mjs',
+        title: 'Generators / Tools (MJS)',
+        files: [
+          'generate_wav_manifest.mjs',
+          'extract_wav_phoneme_map.mjs',
+          'generate_shield_tuner_dataset.mjs',
+          'generate_shield_ripple_docs.mjs',
+          'generate_shield_lyrics_world.mjs',
+          'generate_album_lyrics_bundle.mjs'
+        ]
+      },
+      {
+        id: 'pinned',
+        title: 'Primary Artifacts',
+        files: [
+          'shield-tuner.html',
+          'WAV_waves/shield_tuner_dataset.json',
+          'WAV_waves/phoneme_map.json',
+          'shield-ripples/generated/master_lyrics_world.json',
+          'shield-ripples/final-production-kit/album_10_tracks_full.md'
+        ]
+      },
+      {
+        id: 'wav',
+        title: 'WAV Tracks (Manifest)',
+        files: []
+      }
+    ];
+
+    const ui = {
+      workbench: document.querySelector('.workbench'),
+      navRoot: document.getElementById('nav-root'),
+      totalCount: document.getElementById('total-count'),
+      previewPath: document.getElementById('preview-path'),
+      previewMeta: document.getElementById('preview-meta'),
+      previewKind: document.getElementById('preview-kind'),
+      statusLine: document.getElementById('status-line'),
+      btnNavCollapse: document.getElementById('btn-nav-collapse'),
+      btnNavOpen: document.getElementById('btn-nav-open'),
+      btnModeIframe: document.getElementById('btn-mode-iframe'),
+      btnModeText: document.getElementById('btn-mode-text'),
+      btnWrap: document.getElementById('btn-wrap'),
+      btnOpen: document.getElementById('btn-open'),
+      btnCopy: document.getElementById('btn-copy'),
+      splitSlider: document.getElementById('split-slider'),
+      zoomSlider: document.getElementById('zoom-slider'),
+      textSlider: document.getElementById('text-slider'),
+      opacitySlider: document.getElementById('opacity-slider'),
+      splitVal: document.getElementById('split-val'),
+      zoomVal: document.getElementById('zoom-val'),
+      textVal: document.getElementById('text-val'),
+      opacityVal: document.getElementById('opacity-val'),
+      frame: document.getElementById('preview-frame'),
+      iframeWrap: document.getElementById('iframe-wrap'),
+      textWrap: document.getElementById('text-wrap'),
+      textCode: document.getElementById('text-code'),
+      audioWrap: document.getElementById('audio-wrap'),
+      audioPreview: document.getElementById('audio-preview'),
+      audioMeta: document.getElementById('audio-meta')
+    };
+
+    const state = {
+      activePath: '',
+      forcedMode: '',
+      entryButtons: [],
+      loadedWavs: false,
+      isMobile: window.matchMedia('(max-width: 1100px)').matches,
+      navCollapsed: window.matchMedia('(max-width: 1100px)').matches,
+      wrapEnabled: true
+    };
+
+    function setStatus(msg) {
+      ui.statusLine.textContent = String(msg || '').toUpperCase();
+    }
+
+    function refreshMobileFlags() {
+      state.isMobile = window.matchMedia('(max-width: 1100px)').matches;
+    }
+
+    function applyNavLayout() {
+      if (!state.isMobile) {
+        state.navCollapsed = false;
+        ui.workbench.classList.remove('mobile-nav-collapsed');
+        ui.btnNavOpen.style.display = 'none';
+        ui.btnNavCollapse.style.display = 'none';
+        ui.splitSlider.disabled = false;
+        ui.splitVal.textContent = `${ui.splitSlider.value}%`;
+        return;
+      }
+      ui.workbench.classList.toggle('mobile-nav-collapsed', state.navCollapsed);
+      ui.btnNavOpen.style.display = state.navCollapsed ? 'inline-flex' : 'none';
+      ui.btnNavCollapse.style.display = state.navCollapsed ? 'none' : 'inline-flex';
+      ui.splitSlider.disabled = true;
+      ui.splitVal.textContent = state.navCollapsed ? 'FULL' : 'STACK';
+    }
+
+    function applyTextWrap() {
+      const on = state.wrapEnabled;
+      ui.textCode.style.whiteSpace = on ? 'pre-wrap' : 'pre';
+      ui.textCode.style.wordBreak = on ? 'break-word' : 'normal';
+      ui.textCode.style.overflowWrap = on ? 'anywhere' : 'normal';
+      ui.textWrap.style.overflowX = on ? 'hidden' : 'auto';
+      ui.btnWrap.textContent = `WRAP: ${on ? 'ON' : 'OFF'}`;
+      ui.btnWrap.classList.toggle('active', on);
+    }
+
+    function extOf(path) {
+      const p = String(path || '').toLowerCase();
+      const idx = p.lastIndexOf('.');
+      return idx >= 0 ? p.slice(idx + 1) : '';
+    }
+
+    function isTextExt(ext) {
+      return ['md', 'json', 'mjs', 'js', 'txt', 'yaml', 'yml'].includes(ext);
+    }
+
+    function isHtmlExt(ext) {
+      return ['html', 'htm'].includes(ext);
+    }
+
+    function isAudioExt(ext) {
+      return ['wav', 'mp3', 'ogg', 'm4a'].includes(ext);
+    }
+
+    function updateSliderUI() {
+      const split = Number(ui.splitSlider.value);
+      const zoom = Number(ui.zoomSlider.value);
+      const text = Number(ui.textSlider.value);
+      const opacity = Number(ui.opacitySlider.value);
+
+      if (!state.isMobile) {
+        document.documentElement.style.setProperty('--nav-col', `${split}%`);
+      }
+      ui.iframeWrap.style.transform = `scale(${zoom / 100})`;
+      ui.iframeWrap.style.width = `${100 / (zoom / 100)}%`;
+      ui.iframeWrap.style.height = `${100 / (zoom / 100)}%`;
+      ui.textWrap.style.fontSize = `${text}px`;
+      ui.frame.style.opacity = String(opacity / 100);
+      ui.textWrap.style.opacity = String(opacity / 100);
+
+      if (!state.isMobile) {
+        ui.splitVal.textContent = `${split}%`;
+      }
+      ui.zoomVal.textContent = `${zoom}%`;
+      ui.textVal.textContent = `${text}px`;
+      ui.opacityVal.textContent = `${opacity}%`;
+    }
+
+    function setModeButtonState(mode) {
+      ui.btnModeIframe.classList.toggle('active', mode === 'iframe');
+      ui.btnModeText.classList.toggle('active', mode === 'text');
+    }
+
+    function setEntryActive(path) {
+      state.entryButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.path === path);
+      });
+    }
+
+    async function renderTextFile(path) {
+      try {
+        const res = await fetch(path, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        let txt = await res.text();
+        const cap = 450000;
+        if (txt.length > cap) {
+          txt = `${txt.slice(0, cap)}\n\n[TRUNCATED FOR PREVIEW: ${txt.length - cap} CHARS OMITTED]`;
+        }
+        ui.textCode.textContent = txt;
+        ui.previewMeta.textContent = `TEXT PREVIEW | ${txt.length.toLocaleString()} chars`;
+        setStatus('TEXT PREVIEW LOADED');
+      } catch (err) {
+        ui.textCode.textContent = `Preview load failed for: ${path}\n${err.message || err}`;
+        ui.previewMeta.textContent = 'TEXT PREVIEW ERROR';
+        setStatus('PREVIEW ERROR');
+      }
+    }
+
+    function showText() {
+      ui.textWrap.classList.add('active');
+      ui.iframeWrap.style.display = 'none';
+      ui.audioWrap.classList.remove('active');
+      ui.previewKind.textContent = 'text';
+      setModeButtonState('text');
+    }
+
+    function showIframe() {
+      ui.textWrap.classList.remove('active');
+      ui.iframeWrap.style.display = 'block';
+      ui.audioWrap.classList.remove('active');
+      ui.previewKind.textContent = 'iframe';
+      setModeButtonState('iframe');
+    }
+
+    function showAudio(path) {
+      ui.textWrap.classList.add('active');
+      ui.iframeWrap.style.display = 'none';
+      ui.audioWrap.classList.add('active');
+      ui.audioPreview.src = path;
+      ui.audioMeta.textContent = `Audio preview: ${path}`;
+      ui.textCode.textContent = `WAV preview active.\nUse the player below or OPEN NEW for dedicated file access.\n\nPath: ${path}`;
+      ui.previewKind.textContent = 'audio';
+      setModeButtonState('text');
+      setStatus('AUDIO PREVIEW READY');
+    }
+
+    async function previewPath(path) {
+      const p = String(path);
+      state.activePath = p;
+      ui.previewPath.textContent = p;
+      ui.btnOpen.href = p;
+      setEntryActive(p);
+
+      const ext = extOf(p);
+      const mode = state.forcedMode || (isTextExt(ext) ? 'text' : 'iframe');
+
+      if (isAudioExt(ext)) {
+        showAudio(p);
+        return;
+      }
+
+      if (mode === 'text') {
+        showText();
+        await renderTextFile(p);
+      } else if (isHtmlExt(ext)) {
+        showIframe();
+        ui.frame.src = p;
+        ui.previewMeta.textContent = 'IFRAME PREVIEW | HTML INTERFACE';
+        setStatus('IFRAME PREVIEW LOADED');
+      } else if (isTextExt(ext)) {
+        showText();
+        await renderTextFile(p);
+      } else {
+        showIframe();
+        ui.frame.src = p;
+        ui.previewMeta.textContent = 'IFRAME PREVIEW | DIRECT FILE';
+        setStatus('IFRAME PREVIEW LOADED');
+      }
+
+      if (state.isMobile && !state.navCollapsed) {
+        state.navCollapsed = true;
+        applyNavLayout();
+      }
+    }
+
+    function makeCategory(category, expanded = false) {
+      const wrap = document.createElement('section');
+      wrap.className = 'category';
+
+      const head = document.createElement('button');
+      head.className = 'category-head';
+      head.type = 'button';
+      head.innerHTML = `<span>${category.title}</span><span>${category.files.length}</span>`;
+
+      const list = document.createElement('ul');
+      list.className = 'category-list';
+      list.style.display = expanded ? 'block' : 'none';
+
+      head.onclick = () => {
+        const open = list.style.display !== 'none';
+        list.style.display = open ? 'none' : 'block';
+      };
+
+      category.files.forEach(path => {
+        const li = document.createElement('li');
+        li.className = 'entry';
+
+        const main = document.createElement('button');
+        main.type = 'button';
+        main.className = 'entry-main';
+        main.dataset.path = path;
+        main.textContent = path;
+        main.onclick = () => previewPath(path);
+
+        const open = document.createElement('a');
+        open.className = 'entry-open';
+        open.href = path;
+        open.target = '_blank';
+        open.rel = 'noopener noreferrer';
+        open.title = 'Open in new tab';
+        open.textContent = '↗';
+
+        li.appendChild(main);
+        li.appendChild(open);
+        list.appendChild(li);
+        state.entryButtons.push(main);
+      });
+
+      wrap.appendChild(head);
+      wrap.appendChild(list);
+      return wrap;
+    }
+
+    async function loadWavCategory() {
+      const wavCategory = categories.find(c => c.id === 'wav');
+      if (!wavCategory) return;
+      try {
+        const res = await fetch('WAV_waves/manifest.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('manifest unavailable');
+        const data = await res.json();
+        const tracks = Array.isArray(data.tracks) ? data.tracks : [];
+        wavCategory.files = tracks.map(t => t.path);
+        state.loadedWavs = true;
+      } catch (err) {
+        wavCategory.files = ['WAV_waves/manifest.json'];
+      }
+    }
+
+    function renderNavigator() {
+      ui.navRoot.innerHTML = '';
+      state.entryButtons = [];
+      let total = 0;
+      categories.forEach((category, index) => {
+        total += category.files.length;
+        const node = makeCategory(category, index <= 1);
+        ui.navRoot.appendChild(node);
+      });
+      ui.totalCount.textContent = `${total} files`;
+    }
+
+    function bindEvents() {
+      ui.splitSlider.addEventListener('input', updateSliderUI);
+      ui.zoomSlider.addEventListener('input', updateSliderUI);
+      ui.textSlider.addEventListener('input', updateSliderUI);
+      ui.opacitySlider.addEventListener('input', updateSliderUI);
+
+      ui.btnNavCollapse.addEventListener('click', () => {
+        state.navCollapsed = true;
+        applyNavLayout();
+        setStatus('NAV COLLAPSED');
+      });
+
+      ui.btnNavOpen.addEventListener('click', () => {
+        state.navCollapsed = false;
+        applyNavLayout();
+        setStatus('NAV EXPANDED');
+      });
+
+      ui.btnModeIframe.addEventListener('click', async () => {
+        state.forcedMode = 'iframe';
+        setStatus('MODE FORCED: IFRAME');
+        if (state.activePath) await previewPath(state.activePath);
+      });
+
+      ui.btnModeText.addEventListener('click', async () => {
+        state.forcedMode = 'text';
+        setStatus('MODE FORCED: TEXT');
+        if (state.activePath) await previewPath(state.activePath);
+      });
+
+      ui.btnWrap.addEventListener('click', () => {
+        state.wrapEnabled = !state.wrapEnabled;
+        applyTextWrap();
+        setStatus(state.wrapEnabled ? 'TEXT WRAP ON' : 'TEXT WRAP OFF');
+      });
+
+      ui.btnCopy.addEventListener('click', async () => {
+        if (!state.activePath) return;
+        try {
+          await navigator.clipboard.writeText(state.activePath);
+          setStatus('PATH COPIED');
+        } catch (err) {
+          setStatus('COPY FAILED');
+        }
+      });
+
+      window.addEventListener('keydown', async (evt) => {
+        if (evt.key.toLowerCase() === 't') {
+          state.forcedMode = 'text';
+          if (state.activePath) await previewPath(state.activePath);
+        }
+        if (evt.key.toLowerCase() === 'i') {
+          state.forcedMode = 'iframe';
+          if (state.activePath) await previewPath(state.activePath);
+        }
+        if (evt.key.toLowerCase() === 'n' && state.isMobile) {
+          state.navCollapsed = !state.navCollapsed;
+          applyNavLayout();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        const wasMobile = state.isMobile;
+        refreshMobileFlags();
+        if (!state.isMobile) {
+          state.navCollapsed = false;
+        } else if (!wasMobile && state.isMobile) {
+          state.navCollapsed = true;
+        }
+        applyNavLayout();
+        updateSliderUI();
+      });
+    }
+
+    async function boot() {
+      setStatus('BOOTING OPERATING HUB');
+      refreshMobileFlags();
+      if (state.isMobile) {
+        state.forcedMode = 'text';
+      }
+      await loadWavCategory();
+      renderNavigator();
+      bindEvents();
+      applyTextWrap();
+      applyNavLayout();
+      updateSliderUI();
+
+      const first = categories[0]?.files?.find(Boolean) || 'shield-tuner.html';
+      await previewPath(first);
+      ui.previewMeta.textContent = `${ui.previewMeta.textContent} | MOBILE READY`;
+      setStatus(state.loadedWavs ? 'READY // WAV MANIFEST CONNECTED' : 'READY // WAV FALLBACK MODE');
+    }
+
+    boot();
+  </script>
+</body>
+</html>

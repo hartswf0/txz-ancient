@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MORPHOS-160 // SHIELD TUNER</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;800&display=swap');
+
+    :root {
+      --bg: #020204;
+      --silk: #f5f5f0;
+      --active: #00f2ff;
+      --ghost: #ff0055;
+      --panel: rgba(10, 10, 15, 0.95);
+      --warn: #ff7a7a;
+      --good: #70ffb0;
+    }
+
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #canvas-container {
+      position: absolute;
+      inset: 0;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #crt {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%);
+      background-size: 100% 4px;
+      opacity: 0.15;
+    }
+
+    .hud {
+      position: fixed;
+      z-index: 10;
+      pointer-events: none;
+      text-transform: uppercase;
+    }
+
+    .hud-top {
+      top: 20px;
+      left: 20px;
+      width: calc(100% - 40px);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .hud-bottom {
+      bottom: 20px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: auto;
+      max-height: min(56vh, 540px);
+      overflow-y: auto;
+      padding-right: 2px;
+      padding-bottom: calc(4px + env(safe-area-inset-bottom));
+      touch-action: pan-x pan-y;
+    }
+
+    .hud-bottom.compact .controls-detail {
+      display: none;
+    }
+
+    .label {
+      font-size: 8px;
+      font-weight: 800;
+      color: #555;
+      letter-spacing: 2px;
+    }
+
+    .val {
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--silk);
+    }
+
+    .val.warn { color: var(--warn); }
+    .val.good { color: var(--good); }
+
+    .panel-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.62);
+      border: 1px solid #232323;
+      border-radius: 2px;
+      padding: 10px;
+      touch-action: pan-x pan-y;
+    }
+
+    .flex-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 96px;
+    }
+
+    .btn-te,
+    .sel-te {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 9px 12px;
+      font-size: 9px;
+      color: #888;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: 0.2s;
+      border-bottom: 3px solid #000;
+      font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      min-height: 34px;
+    }
+
+    .sel-te {
+      color: #ddd;
+      cursor: default;
+      min-width: 300px;
+      text-transform: none;
+      font-size: 10px;
+    }
+
+    .btn-te:hover {
+      color: #fff;
+      border-color: var(--silk);
+    }
+
+    .btn-te:active {
+      transform: translateY(2px);
+      border-bottom-width: 1px;
+    }
+
+    .btn-te.active {
+      color: var(--ghost);
+      border-color: var(--ghost);
+      background: rgba(255, 0, 85, 0.12);
+    }
+
+    .btn-te.good {
+      color: var(--good);
+      border-color: rgba(112,255,176,0.5);
+    }
+
+    .btn-te.warn {
+      color: var(--warn);
+      border-color: rgba(255,122,122,0.5);
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      background: transparent;
+      width: 100px;
+    }
+
+    input[type=range]::-webkit-slider-runnable-track {
+      height: 2px;
+      background: #333;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 12px;
+      width: 6px;
+      background: var(--active);
+      cursor: pointer;
+      margin-top: -5px;
+    }
+
+    #tutorial-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.94);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      backdrop-filter: blur(15px);
+    }
+
+    .tut-card {
+      background: var(--panel);
+      border: 1px solid #222;
+      padding: 30px;
+      max-width: 450px;
+      border-radius: 2px;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 1);
+      line-height: 1.45;
+      font-size: 12px;
+      color: #d7d7d7;
+    }
+
+    .mode-indicator {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 46px;
+      font-weight: 800;
+      color: var(--active);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      z-index: 20;
+      text-shadow: 0 0 20px var(--active);
+      letter-spacing: 2px;
+    }
+
+    .mode-indicator.show {
+      opacity: 0.85;
+    }
+
+    .legend {
+      position: fixed;
+      top: 50%;
+      right: 20px;
+      transform: translateY(-50%);
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .legend-color {
+      width: 30px;
+      height: 3px;
+      background: linear-gradient(90deg, #000, #fff);
+    }
+
+    .legend-label {
+      font-size: 8px;
+      letter-spacing: 1.6px;
+      color: #666;
+    }
+
+    .meta-box {
+      min-width: 380px;
+      max-width: 56vw;
+      background: rgba(0,0,0,0.55);
+      border: 1px solid #222;
+      border-radius: 2px;
+      padding: 8px 10px;
+      pointer-events: auto;
+    }
+
+    .meta-line {
+      font-size: 9px;
+      letter-spacing: 1px;
+      color: #8d8d8d;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 980px) {
+      .hud-top {
+        top: 12px;
+        left: 12px;
+        width: calc(100% - 24px);
+        flex-direction: column;
+      }
+
+      .hud-bottom {
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        max-height: 64vh;
+        gap: 8px;
+      }
+
+      .panel-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        padding: 8px;
+        gap: 6px;
+      }
+
+      .panel-row > * {
+        flex: 0 0 auto;
+      }
+
+      .btn-te {
+        min-height: 42px;
+        font-size: 10px;
+        padding: 10px 12px;
+      }
+
+      input[type=range] {
+        width: 120px;
+      }
+
+      .sel-te {
+        min-width: 260px;
+        font-size: 11px;
+      }
+
+      .meta-box {
+        max-width: calc(100vw - 24px);
+        min-width: 0;
+        width: 100%;
+      }
+
+      .meta-line {
+        font-size: 8px;
+        letter-spacing: 0.7px;
+      }
+
+      .tut-card {
+        max-width: calc(100vw - 22px);
+        padding: 20px;
+      }
+
+      .legend {
+        display: none;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .hud-top {
+        top: 8px;
+        left: 8px;
+        width: calc(100% - 16px);
+        gap: 8px;
+      }
+
+      .hud-bottom {
+        left: 6px;
+        right: 6px;
+        bottom: 6px;
+        max-height: 68vh;
+      }
+
+      .mode-indicator {
+        font-size: 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="crt"></div>
+
+  <div id="tutorial-overlay">
+    <div class="tut-card">
+      <div class="label" style="margin-bottom: 8px;">MORPHOS-160 // SHIELD TUNER</div>
+      <div>
+        This build reads every WAV as terrain DNA. <br><br>
+        <strong>Process All</strong> computes full metadata per track (constructive/deconstructive frequencies, envelopes, spectral/temporal stats).<br>
+        <strong>Play WAV</strong> maps live spectral energy into the globe in real time.<br>
+        <strong>Puppet Render</strong> lets the analyzed frequency structure drive terrain and synth behavior for modification.
+      </div>
+      <button id="tut-next" class="btn-te" style="margin-top: 18px; width: 100%;">ENGAGE_SHIELD_TUNER</button>
+    </div>
+  </div>
+
+  <div class="mode-indicator" id="mode-indicator">SCULPT</div>
+
+  <div class="hud hud-top">
+    <div>
+      <div class="label">Shield Terrain Tuner</div>
+      <div class="val">MORPHOS-160 // WAV CARTOGRAPHY</div>
+    </div>
+    <div class="meta-box">
+      <div class="label">Runtime</div>
+      <div id="status-line" class="val good">BOOTING...</div>
+      <div id="track-line" class="meta-line">TRACK: --</div>
+      <div id="analysis-line" class="meta-line">ANALYSIS: --</div>
+      <div id="preset-line" class="meta-line">PRESET: --</div>
+      <div id="phoneme-line" class="meta-line">PHONEME: --</div>
+      <div id="audio-line" class="meta-line">AUDIO: --</div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item">
+      <div class="legend-color" style="background: linear-gradient(90deg, #001a33, #66ccff);"></div>
+      <div class="legend-label">LOW TERRAIN</div>
+    </div>
+    <div class="legend-item">
+      <div class="legend-color" style="background: linear-gradient(90deg, #66ccff, #ffff00);"></div>
+      <div class="legend-label">MID TERRAIN</div>
+    </div>
+    <div class="legend-item">
+      <div class="legend-color" style="background: linear-gradient(90deg, #ffff00, #ff0000);"></div>
+      <div class="legend-label">HIGH TERRAIN</div>
+    </div>
+  </div>
+
+  <div class="hud hud-bottom">
+    <div class="panel-row controls-detail">
+      <div class="flex-col">
+        <div class="label">Terrain_Gain</div>
+        <input type="range" id="terrain-slider" min="0.1" max="3.0" step="0.1" value="1.2">
+      </div>
+      <div class="flex-col">
+        <div class="label">Sculpt_Rad</div>
+        <input type="range" id="sculpt-slider" min="0.3" max="2.5" step="0.1" value="1.0">
+      </div>
+      <div class="flex-col">
+        <div class="label">Spring_K</div>
+        <input type="range" id="spring-slider" min="0.01" max="0.2" step="0.01" value="0.08">
+      </div>
+      <div class="flex-col">
+        <div class="label">Sun_Speed</div>
+        <input type="range" id="sun-slider" min="0.0" max="1.0" step="0.05" value="0.15">
+      </div>
+      <div class="flex-col">
+        <div class="label">Map_Depth</div>
+        <input type="range" id="map-depth-slider" min="0.0" max="2.0" step="0.05" value="1.0">
+      </div>
+      <div class="flex-col">
+        <div class="label">Phoneme_Inf</div>
+        <input type="range" id="phoneme-influence-slider" min="0.0" max="2.5" step="0.05" value="1.0">
+      </div>
+      <div class="flex-col">
+        <div class="label">Rate</div>
+        <input type="range" id="rate-slider" min="0.5" max="1.5" step="0.01" value="1.0">
+      </div>
+      <div class="flex-col">
+        <div class="label">Tone_Cut</div>
+        <input type="range" id="filter-slider" min="300" max="12000" step="50" value="6800">
+      </div>
+    </div>
+
+    <div class="panel-row">
+      <button id="btn-hud-compact" class="btn-te">HUD: COMPACT_OFF</button>
+      <button id="btn-mode" class="btn-te active">MODE: SCULPT</button>
+      <button id="btn-mood" class="btn-te" style="color:var(--active); border-color:var(--active);">MOOD: ANCIENT</button>
+      <button id="btn-record" class="btn-te">SAMPLING_OFF</button>
+      <button id="btn-play-wav" class="btn-te good">PLAY_WAV</button>
+      <button id="btn-stop-wav" class="btn-te warn">STOP_WAV</button>
+      <button id="btn-clear" class="btn-te">RESET_TERRAIN</button>
+      <button id="btn-light" class="btn-te active">SUN: ON</button>
+      <button id="btn-help" class="btn-te">HELP</button>
+    </div>
+
+    <div class="panel-row">
+      <select id="track-select" class="sel-te"></select>
+      <button id="btn-auto-preset" class="btn-te active">AUTO_PRESET: ON</button>
+      <button id="btn-process-track" class="btn-te">PROCESS_TRACK</button>
+      <button id="btn-process-all" class="btn-te good">PROCESS_ALL_WAV</button>
+      <button id="btn-export-data" class="btn-te">EXPORT_DATASET</button>
+      <button id="btn-phoneme-shape" class="btn-te active">PHONEME_SHAPE: ON</button>
+      <button id="btn-puppet" class="btn-te">PUPPET_RENDER</button>
+    </div>
+  </div>
+
+  <div id="canvas-container">
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <audio id="wav-player" preload="metadata" style="display:none;"></audio>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+        "simplex-noise": "https://unpkg.com/simplex-noise@4.0.1/dist/esm/simplex-noise.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { createNoise3D } from 'simplex-noise';
+
+    const ui = {
+      modeIndicator: document.getElementById('mode-indicator'),
+      statusLine: document.getElementById('status-line'),
+      trackLine: document.getElementById('track-line'),
+      analysisLine: document.getElementById('analysis-line'),
+      presetLine: document.getElementById('preset-line'),
+      phonemeLine: document.getElementById('phoneme-line'),
+      audioLine: document.getElementById('audio-line'),
+
+      hudBottom: document.querySelector('.hud-bottom'),
+      trackSelect: document.getElementById('track-select'),
+      btnHudCompact: document.getElementById('btn-hud-compact'),
+      btnMode: document.getElementById('btn-mode'),
+      btnMood: document.getElementById('btn-mood'),
+      btnRecord: document.getElementById('btn-record'),
+      btnPlayWav: document.getElementById('btn-play-wav'),
+      btnStopWav: document.getElementById('btn-stop-wav'),
+      btnClear: document.getElementById('btn-clear'),
+      btnLight: document.getElementById('btn-light'),
+      btnHelp: document.getElementById('btn-help'),
+      btnAutoPreset: document.getElementById('btn-auto-preset'),
+      btnProcessTrack: document.getElementById('btn-process-track'),
+      btnProcessAll: document.getElementById('btn-process-all'),
+      btnExportData: document.getElementById('btn-export-data'),
+      btnPhonemeShape: document.getElementById('btn-phoneme-shape'),
+      btnPuppet: document.getElementById('btn-puppet'),
+
+      terrainSlider: document.getElementById('terrain-slider'),
+      sculptSlider: document.getElementById('sculpt-slider'),
+      springSlider: document.getElementById('spring-slider'),
+      sunSlider: document.getElementById('sun-slider'),
+      mapDepthSlider: document.getElementById('map-depth-slider'),
+      phonemeInfluenceSlider: document.getElementById('phoneme-influence-slider'),
+      rateSlider: document.getElementById('rate-slider'),
+      filterSlider: document.getElementById('filter-slider'),
+
+      tutorialOverlay: document.getElementById('tutorial-overlay'),
+      tutNext: document.getElementById('tut-next'),
+      wavPlayer: document.getElementById('wav-player')
+    };
+
+    const st = {
+      manifest: null,
+      phonemeMap: null,
+      phonemeTracksById: {},
+      precomputedDataset: null,
+      currentTrackIndex: -1,
+      currentTrack: null,
+      currentPhonemeTrack: null,
+      activePhonemeSegment: null,
+      activePhonemeIndex: -1,
+      processedTracks: {},
+      trackPresetsById: {},
+      activePreset: null,
+      dataset: {
+        version: 'shield-tuner-v2',
+        generated_at: null,
+        source_manifest: './WAV_waves/manifest.json',
+        tracks: []
+      },
+      interactionMode: 'SCULPT',
+      isSampling: false,
+      isPuppet: false,
+      usePhonemeShape: true,
+      autoPresetEnabled: true,
+      isHudCompact: window.innerWidth <= 680,
+
+      terrainGain: 1.2,
+      sculptRadius: 1.0,
+      springK: 0.08,
+      damping: 0.91,
+      sunSpeed: 0.15,
+      sunEnabled: true,
+      mapDepth: 1.0,
+      phonemeInfluence: 1.0,
+      filterCutHz: 6800,
+      playbackRate: 1.0,
+
+      audioCtx: null,
+      mediaSource: null,
+      analyser: null,
+      filterNode: null,
+      playbackGain: null,
+      freqData: null,
+      timeData: null,
+
+      spectralRms: 0,
+      spectralCentroid: 0,
+      constructiveHz: [],
+      deconstructiveHz: [],
+
+      loopStartTime: Date.now(),
+      loopDuration: 6000,
+      lastStep: -1,
+      lastOrbitStep: -1,
+
+      sequence: [],
+      orbitSequence: [[], [], []]
+    };
+
+    const STEPS = 128;
+    const STEPS_PER_ORBIT = 16;
+    st.sequence = new Array(STEPS).fill(null).map(() => []);
+    for (let i = 0; i < 3; i++) {
+      st.orbitSequence[i] = new Array(STEPS_PER_ORBIT).fill(false);
+    }
+
+    function setStatus(msg, isWarn = false) {
+      ui.statusLine.textContent = String(msg).toUpperCase();
+      ui.statusLine.className = isWarn ? 'val warn' : 'val good';
+    }
+
+    function fmtNum(v, d = 3) {
+      if (!Number.isFinite(v)) return '0';
+      return v.toFixed(d);
+    }
+
+    function clamp(v, lo, hi) {
+      return Math.max(lo, Math.min(hi, v));
+    }
+
+    function triggerDownload(name, blob) {
+      const href = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = href;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(href), 2000);
+    }
+
+    function syncDatasetGlobal() {
+      const tracks = Object.values(st.processedTracks).sort((a, b) => (a.track_number || 0) - (b.track_number || 0));
+      const phonemeTracks = Object.values(st.phonemeTracksById)
+        .sort((a, b) => (a.track_number || 0) - (b.track_number || 0))
+        .map(track => ({
+          id: track.id,
+          track_number: track.track_number,
+          title: track.title,
+          duration_s: track.duration_s,
+          frame_ms: track.frame_ms,
+          hop_ms: track.hop_ms,
+          dominant_class: track.dominant_class,
+          class_counts: track.class_counts || {},
+          segment_count: Array.isArray(track.segments) ? track.segments.length : 0,
+          segments: track.segments || []
+        }));
+      st.dataset.generated_at = new Date().toISOString();
+      st.dataset.tracks = tracks;
+      st.dataset.phoneme_tracks = phonemeTracks;
+      st.dataset.phoneme_generated_at = st.phonemeMap?.generated_at || null;
+      st.dataset.phoneme_source_manifest = st.phonemeMap?.source_manifest || null;
+      window.SHIELD_TUNER_DATA = st.dataset;
+      window.getShieldTunerData = () => st.dataset;
+    }
+
+    // === Tone Synth Engine ===
+    const limiter = new Tone.Limiter(-0.5).toDestination();
+    const masterCompressor = new Tone.Compressor(-20, 4).connect(limiter);
+    const mainGain = new Tone.Gain(Tone.dbToGain(-8)).connect(masterCompressor);
+    const globalReverb = new Tone.Reverb({ decay: 8, wet: 0.45 }).connect(mainGain);
+    const globalDelay = new Tone.FeedbackDelay('8n', 0.34).connect(globalReverb);
+    const filterA = new Tone.Filter(400, 'bandpass', -24).connect(globalDelay);
+    const filterB = new Tone.Filter(800, 'bandpass', -24).connect(globalDelay);
+    const ghostSynth = new Tone.PolySynth(Tone.Synth, { maxPolyphony: 16 }).connect(filterA).connect(filterB);
+    const liveSynth = new Tone.PolySynth(Tone.Synth, { maxPolyphony: 8 }).connect(filterA).connect(filterB);
+
+    const MOODS = [
+      { name: 'ANCIENT', osc: 'sawtooth', color: 0xf5f5f0, filterQ: 15, wet: 0.3, attack: 0.15 },
+      { name: 'VOID', osc: 'square', color: 0xff4d00, filterQ: 4, wet: 0.8, attack: 0.01 },
+      { name: 'SPIRIT', osc: 'sine', color: 0x00f2ff, filterQ: 25, wet: 0.1, attack: 0.3 },
+      { name: 'TECHNO', osc: 'triangle', color: 0x00ff66, filterQ: 8, wet: 0.4, attack: 0.05 },
+      { name: 'ROYAL', osc: 'fatsawtooth', color: 0xffd700, filterQ: 12, wet: 0.5, attack: 0.2 }
+    ];
+    let currentMoodIdx = 0;
+
+    function updateMood() {
+      const mood = MOODS[currentMoodIdx];
+      ui.btnMood.textContent = `MOOD: ${mood.name}`;
+      const color = '#' + mood.color.toString(16).padStart(6, '0');
+      ui.btnMood.style.color = color;
+      ui.btnMood.style.borderColor = color;
+
+      const synthSettings = {
+        oscillator: { type: mood.osc },
+        envelope: { attack: mood.attack, decay: 0.2, sustain: 0.8, release: 2.5 }
+      };
+      ghostSynth.set(synthSettings);
+      liveSynth.set(synthSettings);
+      filterA.Q.setTargetAtTime(mood.filterQ, Tone.now(), 0.1);
+      filterB.Q.setTargetAtTime(mood.filterQ, Tone.now(), 0.1);
+      globalReverb.wet.value = mood.wet;
+    }
+
+    const FORMANT_MAP = { U: [350, 600], O: [400, 800], A: [700, 1200], E: [450, 1800], I: [300, 2300] };
+
+    function updateFormants(theta) {
+      const thetaNorm = (theta + Math.PI) / (Math.PI * 2);
+      const keys = Object.keys(FORMANT_MAP);
+      const key = keys[Math.floor(thetaNorm * keys.length)] || 'A';
+      const [f1, f2] = FORMANT_MAP[key];
+      filterA.frequency.setTargetAtTime(f1, Tone.now(), 0.05);
+      filterB.frequency.setTargetAtTime(f2, Tone.now(), 0.05);
+    }
+
+    // === Terrain Nodes ===
+    class TerrainNode {
+      constructor(index, pos, midi) {
+        this.index = index;
+        this.basePos = pos.clone();
+        this.pos = pos.clone();
+        this.terrainHeight = 0;
+        this.velocity = new THREE.Vector3();
+        this.midi = midi;
+        this.energy = 0;
+        this.isGrabbed = false;
+      }
+
+      update(springK, damping) {
+        if (!this.isGrabbed) {
+          const targetRadius = this.basePos.length() + this.terrainHeight;
+          const target = this.basePos.clone().normalize().multiplyScalar(targetRadius);
+          const force = target.sub(this.pos).multiplyScalar(springK);
+          this.velocity.add(force);
+          this.pos.add(this.velocity);
+          this.velocity.multiplyScalar(damping);
+        }
+        this.energy *= 0.94;
+        this.terrainHeight *= 0.976;
+      }
+
+      addTerrain(amount) {
+        this.terrainHeight += amount;
+        this.terrainHeight = Math.max(-1.0, Math.min(2.4, this.terrainHeight));
+        this.energy = Math.min(1.2, this.energy + Math.abs(amount));
+      }
+
+      resetTerrain() {
+        this.terrainHeight = 0;
+        this.energy = 0;
+      }
+    }
+
+    // === Three Scene ===
+    const canvas = document.getElementById('canvas');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x000811);
+    scene.fog = new THREE.Fog(0x000811, 10, 25);
+
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 2, 7);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.enableZoom = true;
+    controls.enablePan = false;
+    controls.minDistance = 4;
+    controls.maxDistance = 12;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.15;
+
+    const ambientLight = new THREE.AmbientLight(0x404070, 0.3);
+    scene.add(ambientLight);
+
+    const sunLight = new THREE.DirectionalLight(0xffffee, 1.2);
+    sunLight.position.set(5, 3, 5);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 1024;
+    sunLight.shadow.mapSize.height = 1024;
+    scene.add(sunLight);
+
+    const sunGeom = new THREE.SphereGeometry(0.3, 16, 16);
+    const sunMat = new THREE.MeshBasicMaterial({ color: 0xffff88 });
+    const sunMesh = new THREE.Mesh(sunGeom, sunMat);
+    scene.add(sunMesh);
+
+    const moonLight = new THREE.DirectionalLight(0x6688ff, 0.3);
+    moonLight.position.set(-5, 2, -5);
+    scene.add(moonLight);
+
+    const sphereRadius = 2.5;
+    const geometry = new THREE.SphereGeometry(sphereRadius, 64, 48);
+    const vertexColors = new Float32Array(geometry.attributes.position.count * 3);
+    geometry.setAttribute('color', new THREE.BufferAttribute(vertexColors, 3));
+
+    const meshMaterial = new THREE.MeshPhysicalMaterial({
+      vertexColors: true,
+      metalness: 0.2,
+      roughness: 0.7,
+      clearcoat: 0.1,
+      side: THREE.DoubleSide
+    });
+
+    const mesh = new THREE.Mesh(geometry, meshMaterial);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+
+    let wireframeGeo = new THREE.WireframeGeometry(geometry);
+    const wireframeMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.08 });
+    const wireframe = new THREE.LineSegments(wireframeGeo, wireframeMat);
+    scene.add(wireframe);
+
+    const ORBIT_COLORS = [0xFFFF00, 0x00FFFF, 0xFF00FF];
+    const orbits = [];
+    for (let i = 0; i < 3; i++) {
+      const latitude = (i - 1) * (Math.PI / 4);
+      const points = [];
+      const segments = 64;
+      for (let j = 0; j <= segments; j++) {
+        const theta = (j / segments) * Math.PI * 2;
+        const x = Math.cos(theta) * Math.cos(latitude) * (sphereRadius + 0.4);
+        const y = Math.sin(latitude) * (sphereRadius + 0.4);
+        const z = Math.sin(theta) * Math.cos(latitude) * (sphereRadius + 0.4);
+        points.push(new THREE.Vector3(x, y, z));
+      }
+      const g = new THREE.BufferGeometry().setFromPoints(points);
+      const m = new THREE.LineBasicMaterial({ color: ORBIT_COLORS[i], transparent: true, opacity: 0.4 });
+      const line = new THREE.Line(g, m);
+      line.userData.trackIdx = i;
+      scene.add(line);
+      orbits.push(line);
+    }
+
+    const nodes = [];
+    const SCALE = [0, 2, 3, 5, 7, 8, 10];
+    const positions = geometry.attributes.position;
+    const colors = geometry.attributes.color;
+
+    for (let i = 0; i < positions.count; i++) {
+      const pos = new THREE.Vector3(positions.getX(i), positions.getY(i), positions.getZ(i));
+      const theta = Math.atan2(pos.z, pos.x);
+      const phi = Math.acos(pos.y / sphereRadius);
+      const scaleIdx = Math.floor(((theta + Math.PI) / (Math.PI * 2)) * SCALE.length);
+      const octave = 3 + Math.floor((phi / Math.PI) * 3);
+      const midi = SCALE[scaleIdx % SCALE.length] + octave * 12;
+      nodes.push(new TerrainNode(i, pos, midi));
+    }
+
+    function getTerrainColor(height) {
+      const n = (height + 1.0) / 3.0;
+      if (n < 0.33) {
+        const t = n / 0.33;
+        return new THREE.Color().lerpColors(new THREE.Color(0x001a33), new THREE.Color(0x66ccff), t);
+      }
+      if (n < 0.66) {
+        const t = (n - 0.33) / 0.33;
+        return new THREE.Color().lerpColors(new THREE.Color(0x66ccff), new THREE.Color(0xffff00), t);
+      }
+      const t = (n - 0.66) / 0.34;
+      return new THREE.Color().lerpColors(new THREE.Color(0xffff00), new THREE.Color(0xff0000), t);
+    }
+
+    const markerGeometry = new THREE.SphereGeometry(0.03, 6, 6);
+    const markers = [];
+    nodes.forEach(node => {
+      const m = new THREE.Mesh(markerGeometry, new THREE.MeshBasicMaterial({ color: 0x00f2ff, transparent: true, opacity: 0.0 }));
+      m.position.copy(node.pos);
+      m.userData.node = node;
+      scene.add(m);
+      markers.push(m);
+    });
+
+    const orbitStepMarkers = [];
+    for (let i = 0; i < 3; i++) {
+      orbitStepMarkers[i] = [];
+      const latitude = (i - 1) * (Math.PI / 4);
+      for (let s = 0; s < STEPS_PER_ORBIT; s++) {
+        const theta = (s / STEPS_PER_ORBIT) * Math.PI * 2;
+        const x = Math.cos(theta) * Math.cos(latitude) * (sphereRadius + 0.4);
+        const y = Math.sin(latitude) * (sphereRadius + 0.4);
+        const z = Math.sin(theta) * Math.cos(latitude) * (sphereRadius + 0.4);
+        const dot = new THREE.Mesh(
+          new THREE.SphereGeometry(0.06, 8, 8),
+          new THREE.MeshBasicMaterial({ color: ORBIT_COLORS[i], transparent: true, opacity: 0.3 })
+        );
+        dot.position.set(x, y, z);
+        dot.userData = { trackIdx: i, step: s };
+        scene.add(dot);
+        orbitStepMarkers[i].push(dot);
+      }
+    }
+
+    const noise3D = createNoise3D();
+
+    // === Audio analysis graph ===
+    function ensureAudioGraph() {
+      if (st.audioCtx) return st.audioCtx;
+      st.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      st.filterNode = st.audioCtx.createBiquadFilter();
+      st.filterNode.type = 'lowpass';
+      st.filterNode.frequency.value = parseFloat(ui.filterSlider.value);
+      st.filterNode.Q.value = 0.8;
+
+      st.playbackGain = st.audioCtx.createGain();
+      st.playbackGain.gain.value = 0.95;
+
+      st.analyser = st.audioCtx.createAnalyser();
+      st.analyser.fftSize = 2048;
+      st.analyser.smoothingTimeConstant = 0.72;
+
+      st.mediaSource = st.audioCtx.createMediaElementSource(ui.wavPlayer);
+      st.mediaSource.connect(st.filterNode);
+      st.filterNode.connect(st.analyser);
+      st.analyser.connect(st.playbackGain);
+      st.playbackGain.connect(st.audioCtx.destination);
+
+      st.freqData = new Uint8Array(st.analyser.frequencyBinCount);
+      st.timeData = new Float32Array(st.analyser.fftSize);
+      return st.audioCtx;
+    }
+
+    function updateAudioLine() {
+      if (!st.analyser) {
+        ui.audioLine.textContent = 'AUDIO: IDLE';
+        return;
+      }
+      const cls = st.activePhonemeSegment?.class || '--';
+      ui.audioLine.textContent = `AUDIO: RMS ${fmtNum(st.spectralRms, 4)} | CENTROID ${fmtNum(st.spectralCentroid, 1)}Hz | RATE ${fmtNum(ui.wavPlayer.playbackRate, 2)}X | CLASS ${cls}`;
+    }
+
+    function nearestDistance(hz, arr) {
+      if (!arr || !arr.length) return Infinity;
+      let d = Infinity;
+      for (let i = 0; i < arr.length; i++) {
+        const x = Number(arr[i]);
+        const diff = Math.abs(hz - x);
+        if (diff < d) d = diff;
+      }
+      return d;
+    }
+
+    function resolveActiveSegment(track, tSec) {
+      if (!track?.segments?.length) return null;
+      let idx = clamp(st.activePhonemeIndex, 0, track.segments.length - 1);
+      let seg = track.segments[idx];
+      if (tSec >= seg.start_s && tSec < seg.end_s) {
+        return { seg, idx };
+      }
+      if (tSec >= seg.end_s) {
+        while (idx < track.segments.length - 1 && tSec >= track.segments[idx].end_s) idx++;
+      } else {
+        while (idx > 0 && tSec < track.segments[idx].start_s) idx--;
+      }
+      seg = track.segments[idx];
+      if (tSec >= seg.start_s && tSec < seg.end_s) {
+        return { seg, idx };
+      }
+      for (let i = 0; i < track.segments.length; i++) {
+        const s = track.segments[i];
+        if (tSec >= s.start_s && tSec < s.end_s) {
+          return { seg: s, idx: i };
+        }
+      }
+      return { seg: track.segments[track.segments.length - 1], idx: track.segments.length - 1 };
+    }
+
+    function updatePhonemeLine() {
+      if (!st.currentPhonemeTrack) {
+        ui.phonemeLine.textContent = 'PHONEME: NO MAP';
+        return;
+      }
+      const seg = st.activePhonemeSegment;
+      if (!seg) {
+        const total = st.currentPhonemeTrack.segments?.length || 0;
+        ui.phonemeLine.textContent = `PHONEME: READY | SEGMENTS ${total} | DOM ${st.currentPhonemeTrack.dominant_class || 'MIX'}`;
+        return;
+      }
+      const shape = seg.shape || {};
+      const hint = seg.arpa_hint || '--';
+      ui.phonemeLine.textContent = `PHONEME: ${seg.class || 'MIX'} (${hint}) | VOICE ${fmtNum(shape.voiceGain ?? 1, 2)} NOISE ${fmtNum(shape.noiseGain ?? 1, 2)} FLOW ${fmtNum(shape.vowelFlow ?? 1, 2)} TIGHT ${fmtNum(shape.consonantTightness ?? 1, 2)} `;
+    }
+
+    function applyWavTerrainMapping() {
+      if (!st.analyser || ui.wavPlayer.paused) return;
+      st.analyser.getByteFrequencyData(st.freqData);
+      st.analyser.getFloatTimeDomainData(st.timeData);
+
+      let rmsAcc = 0;
+      let magSum = 0;
+      let centroidAcc = 0;
+      const sr = st.audioCtx.sampleRate;
+      const nyquist = sr / 2;
+      for (let i = 0; i < st.timeData.length; i++) rmsAcc += st.timeData[i] * st.timeData[i];
+      st.spectralRms = Math.sqrt(rmsAcc / st.timeData.length);
+
+      for (let i = 1; i < st.freqData.length; i++) {
+        const m = st.freqData[i] / 255;
+        const hz = (i / st.freqData.length) * nyquist;
+        magSum += m;
+        centroidAcc += hz * m;
+      }
+      st.spectralCentroid = magSum > 1e-9 ? centroidAcc / magSum : 0;
+
+      const analysis = st.currentTrack ? st.processedTracks[st.currentTrack.id] : null;
+      const constructive = analysis?.constructive_hz?.slice(0, 6) || st.constructiveHz;
+      const deconstructive = analysis?.deconstructive_hz?.slice(0, 6) || st.deconstructiveHz;
+      const segInfo = resolveActiveSegment(st.currentPhonemeTrack, ui.wavPlayer.currentTime);
+      st.activePhonemeSegment = segInfo?.seg || null;
+      st.activePhonemeIndex = segInfo?.idx ?? -1;
+      const activeShape = st.activePhonemeSegment?.shape || null;
+      const activeFeatures = st.activePhonemeSegment?.features || null;
+      updatePhonemeLine();
+
+      const bins = st.freqData.length;
+      const depth = st.mapDepth;
+
+      for (let i = 0; i < nodes.length; i++) {
+        const node = nodes[i];
+        const theta = Math.atan2(node.basePos.z, node.basePos.x);
+        const thetaNorm = (theta + Math.PI) / (Math.PI * 2);
+        const idx = Math.min(bins - 1, Math.floor(thetaNorm * bins));
+        const energy = st.freqData[idx] / 255;
+
+        const nodeHz = 80 + thetaNorm * 6200;
+        let constructiveBoost = 0;
+        const dc = nearestDistance(nodeHz, constructive);
+        if (dc < 260) constructiveBoost = (1 - dc / 260) * 0.24;
+
+        let deconstructiveCut = 0;
+        const dd = nearestDistance(nodeHz, deconstructive);
+        if (dd < 260) deconstructiveCut = (1 - dd / 260) * 0.2;
+
+        const lat = Math.abs(node.basePos.y / sphereRadius);
+        const latWeight = 1 - lat * 0.45;
+
+        let phonemeMul = 1;
+        if (st.usePhonemeShape && activeShape) {
+          const cls = st.activePhonemeSegment?.class || 'MIX';
+          const voice = activeShape.voiceGain ?? 1;
+          const noise = activeShape.noiseGain ?? 1;
+          const tight = activeShape.consonantTightness ?? 1;
+          const flow = activeShape.vowelFlow ?? 1;
+          const rel = activeShape.releaseScale ?? 1;
+          const classBias = cls.startsWith('VOW')
+            ? flow
+            : (cls === 'FRIC' || cls === 'STOP' ? tight : 1);
+          phonemeMul = clamp((voice * 0.56 + classBias * 0.44) * rel - (noise - 1) * 0.2, 0.35, 2.6);
+          phonemeMul *= st.phonemeInfluence;
+        }
+
+        let bandBias = 1;
+        if (st.usePhonemeShape && activeFeatures) {
+          const low = activeFeatures.low_ratio ?? 0.33;
+          const mid = activeFeatures.mid_ratio ?? 0.33;
+          const high = activeFeatures.high_ratio ?? 0.33;
+          bandBias = thetaNorm < 0.33 ? low : (thetaNorm < 0.66 ? mid : high);
+          bandBias = 0.72 + bandBias * 0.92;
+        }
+
+        const delta = (energy - 0.2 + constructiveBoost - deconstructiveCut) * st.terrainGain * depth * 0.016 * latWeight * phonemeMul * bandBias;
+        node.addTerrain(delta);
+      }
+    }
+
+    // === WAV processing ===
+    function hammingWindow(n) {
+      const out = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        out[i] = 0.54 - 0.46 * Math.cos((2 * Math.PI * i) / (n - 1));
+      }
+      return out;
+    }
+
+    function fftRadix2(re, im) {
+      const n = re.length;
+      let j = 0;
+      for (let i = 0; i < n; i++) {
+        if (i < j) {
+          const tr = re[i]; const ti = im[i];
+          re[i] = re[j]; im[i] = im[j];
+          re[j] = tr; im[j] = ti;
+        }
+        let m = n >> 1;
+        while (m >= 1 && j >= m) { j -= m; m >>= 1; }
+        j += m;
+      }
+      for (let size = 2; size <= n; size <<= 1) {
+        const half = size >> 1;
+        const step = -2 * Math.PI / size;
+        for (let i = 0; i < n; i += size) {
+          for (let k = 0; k < half; k++) {
+            const a = i + k;
+            const b = a + half;
+            const ang = step * k;
+            const wr = Math.cos(ang);
+            const wi = Math.sin(ang);
+            const br = wr * re[b] - wi * im[b];
+            const bi = wr * im[b] + wi * re[b];
+            const ar = re[a];
+            const ai = im[a];
+            re[a] = ar + br;
+            im[a] = ai + bi;
+            re[b] = ar - br;
+            im[b] = ai - bi;
+          }
+        }
+      }
+    }
+
+    async function decodeTrack(path) {
+      ensureAudioGraph();
+      if (st.audioCtx.state === 'suspended') await st.audioCtx.resume();
+      const res = await fetch(path);
+      if (!res.ok) throw new Error(`WAV_FETCH_FAIL ${path}`);
+      const arr = await res.arrayBuffer();
+      const buffer = await st.audioCtx.decodeAudioData(arr.slice(0));
+      const mono = new Float32Array(buffer.length);
+      for (let c = 0; c < buffer.numberOfChannels; c++) {
+        const ch = buffer.getChannelData(c);
+        for (let i = 0; i < mono.length; i++) mono[i] += ch[i] / buffer.numberOfChannels;
+      }
+      return { mono, sampleRate: buffer.sampleRate, duration: buffer.duration };
+    }
+
+    function downsampleEnvelope(samples, points = 256) {
+      const out = new Array(points).fill(0);
+      const chunk = Math.max(1, Math.floor(samples.length / points));
+      for (let i = 0; i < points; i++) {
+        let peak = 0;
+        const s = i * chunk;
+        const e = Math.min(samples.length, s + chunk);
+        for (let j = s; j < e; j++) {
+          const a = Math.abs(samples[j]);
+          if (a > peak) peak = a;
+        }
+        out[i] = Number(peak.toFixed(6));
+      }
+      return out;
+    }
+
+    async function computeTrackFeatures(mono, sampleRate) {
+      const FFT = 1024;
+      const HOP = 256;
+      const FRAME = 1024;
+      const BINS = FFT >> 1;
+      const TERRAIN_BINS = 48;
+
+      const win = hammingWindow(FRAME);
+      const re = new Float32Array(FFT);
+      const im = new Float32Array(FFT);
+      let prevMag = new Float32Array(BINS);
+
+      let rmsMean = 0;
+      let rmsPeak = 0;
+      let zcrMean = 0;
+      let centroidMean = 0;
+      let flatnessMean = 0;
+      let fluxMean = 0;
+      let frames = 0;
+
+      const meanBins = new Float64Array(TERRAIN_BINS);
+      const meanSqBins = new Float64Array(TERRAIN_BINS);
+
+      for (let start = 0; start + FRAME <= mono.length; start += HOP) {
+        let rmsAcc = 0;
+        let zc = 0;
+        let prev = mono[start];
+        for (let i = 0; i < FRAME; i++) {
+          const s = mono[start + i];
+          rmsAcc += s * s;
+          if ((s >= 0 && prev < 0) || (s < 0 && prev >= 0)) zc++;
+          prev = s;
+          re[i] = s * win[i];
+          im[i] = 0;
+        }
+        for (let i = FRAME; i < FFT; i++) {
+          re[i] = 0;
+          im[i] = 0;
+        }
+
+        fftRadix2(re, im);
+
+        let magSum = 0;
+        let magLogSum = 0;
+        let centroidAcc = 0;
+        let flux = 0;
+        const mag = new Float32Array(BINS);
+
+        for (let b = 1; b < BINS; b++) {
+          const m = Math.hypot(re[b], im[b]) + 1e-12;
+          mag[b] = m;
+          magSum += m;
+          magLogSum += Math.log(m);
+          const hz = (b / BINS) * (sampleRate / 2);
+          centroidAcc += hz * m;
+          const d = m - prevMag[b];
+          flux += d > 0 ? d : 0;
+
+          const tb = Math.min(TERRAIN_BINS - 1, Math.floor((b / BINS) * TERRAIN_BINS));
+          meanBins[tb] += m;
+          meanSqBins[tb] += m * m;
+        }
+
+        const rms = Math.sqrt(rmsAcc / FRAME);
+        const zcr = zc / FRAME;
+        const centroid = magSum > 1e-9 ? centroidAcc / magSum : 0;
+        const flatness = magSum > 1e-9
+          ? Math.exp(magLogSum / (BINS - 1)) / (magSum / (BINS - 1))
+          : 0;
+
+        rmsMean += rms;
+        rmsPeak = Math.max(rmsPeak, rms);
+        zcrMean += zcr;
+        centroidMean += centroid;
+        flatnessMean += flatness;
+        fluxMean += flux;
+        frames++;
+        prevMag = mag;
+      }
+
+      if (!frames) frames = 1;
+
+      const binMean = [];
+      const binVar = [];
+      let meanTotal = 0;
+      for (let i = 0; i < TERRAIN_BINS; i++) {
+        const m = meanBins[i] / frames;
+        const v = Math.max(0, meanSqBins[i] / frames - m * m);
+        binMean.push(m);
+        binVar.push(v);
+        meanTotal += m;
+      }
+      const norm = meanTotal > 1e-9 ? meanTotal : 1;
+      const binEnergy = binMean.map(v => v / norm);
+
+      const hzForBin = idx => ((idx + 0.5) / TERRAIN_BINS) * (sampleRate / 2);
+
+      const constructive = binEnergy
+        .map((v, idx) => ({ hz: hzForBin(idx), score: v }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 10)
+        .map(x => Number(x.hz.toFixed(2)));
+
+      const deconstructive = binVar
+        .map((v, idx) => ({ hz: hzForBin(idx), score: v * (1 - binEnergy[idx]) }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 10)
+        .map(x => Number(x.hz.toFixed(2)));
+
+      return {
+        duration_s: Number((mono.length / sampleRate).toFixed(4)),
+        sample_rate: sampleRate,
+        frame_count: frames,
+        rms_mean: Number((rmsMean / frames).toFixed(6)),
+        rms_peak: Number(rmsPeak.toFixed(6)),
+        zcr_mean: Number((zcrMean / frames).toFixed(6)),
+        centroid_mean_hz: Number((centroidMean / frames).toFixed(3)),
+        flatness_mean: Number((flatnessMean / frames).toFixed(6)),
+        flux_mean: Number((fluxMean / frames).toFixed(6)),
+        spectral_bins: binEnergy.map(v => Number(v.toFixed(7))),
+        constructive_hz: constructive,
+        deconstructive_hz: deconstructive,
+        waveform_envelope_256: downsampleEnvelope(mono, 256)
+      };
+    }
+
+    async function processTrack(track, silent = false) {
+      if (!silent) setStatus(`PROCESSING TRACK ${track.track_number}...`);
+      const decoded = await decodeTrack(track.path);
+      const stats = await computeTrackFeatures(decoded.mono, decoded.sampleRate);
+      const phonemeTrack = st.phonemeTracksById[track.id] || null;
+      const entry = {
+        id: track.id,
+        file: track.file,
+        path: track.path,
+        track_number: track.track_number,
+        title: track.title,
+        bytes: track.bytes,
+        phoneme_track: phonemeTrack,
+        ...stats
+      };
+      st.processedTracks[track.id] = entry;
+      syncDatasetGlobal();
+      return entry;
+    }
+
+    async function processAllTracks() {
+      if (!st.manifest?.tracks?.length) {
+        setStatus('NO MANIFEST TRACKS', true);
+        return;
+      }
+      setStatus('PROCESSING ALL WAV TRACKS...');
+      for (let i = 0; i < st.manifest.tracks.length; i++) {
+        const track = st.manifest.tracks[i];
+        ui.analysisLine.textContent = `ANALYSIS: ${i + 1}/${st.manifest.tracks.length} ${track.title}`;
+        await processTrack(track, true);
+        await new Promise(resolve => setTimeout(resolve, 0));
+      }
+      const count = Object.keys(st.processedTracks).length;
+      setStatus(`ALL TRACKS PROCESSED (${count})`);
+      if (st.currentTrack) applyTrackAnalysisToRuntime(st.currentTrack);
+      updateTrackMeta();
+    }
+
+    function applyTrackAnalysisToRuntime(track) {
+      const a = st.processedTracks[track.id];
+      if (!a) return;
+      st.constructiveHz = a.constructive_hz.slice(0, 8);
+      st.deconstructiveHz = a.deconstructive_hz.slice(0, 8);
+      const phonemeSummary = a.phoneme_track
+        ? ` | DOM ${a.phoneme_track.dominant_class} | SEG ${a.phoneme_track.segments?.length || 0}`
+        : '';
+      ui.analysisLine.textContent = `ANALYSIS: FRAMES ${a.frame_count} | RMS ${fmtNum(a.rms_mean, 4)} | CENTROID ${fmtNum(a.centroid_mean_hz, 1)}HZ | C:${a.constructive_hz.slice(0,4).map(h=>Math.round(h)).join('/')} D:${a.deconstructive_hz.slice(0,4).map(h=>Math.round(h)).join('/')}${phonemeSummary}`;
+    }
+
+    function updateTrackMeta() {
+      if (!st.currentTrack) {
+        ui.trackLine.textContent = 'TRACK: --';
+        ui.analysisLine.textContent = 'ANALYSIS: --';
+        ui.phonemeLine.textContent = 'PHONEME: --';
+        return;
+      }
+      const t = st.currentTrack;
+      const done = !!st.processedTracks[t.id];
+      const p = st.phonemeTracksById[t.id] || null;
+      ui.trackLine.textContent = `TRACK: ${String(t.track_number).padStart(2, '0')} ${t.title} | ${done ? 'PROCESSED' : 'RAW'} | BYTES ${t.bytes}`;
+      if (!done) {
+        ui.analysisLine.textContent = 'ANALYSIS: TRACK NOT PROCESSED';
+      }
+      if (p) {
+        const segs = p.segments?.length || 0;
+        ui.phonemeLine.textContent = `PHONEME: MAP READY | DOM ${p.dominant_class || 'MIX'} | SEGMENTS ${segs}`;
+      } else {
+        ui.phonemeLine.textContent = 'PHONEME: MAP NOT LOADED';
+      }
+    }
+
+    async function loadPhonemeMap() {
+      try {
+        const res = await fetch('./WAV_waves/phoneme_map.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('PHONEME_MAP_LOAD_FAIL');
+        st.phonemeMap = await res.json();
+        st.phonemeTracksById = {};
+        (st.phonemeMap.tracks || []).forEach(track => {
+          if (!track?.id) return;
+          st.phonemeTracksById[track.id] = track;
+        });
+        syncDatasetGlobal();
+        setStatus(`PHONEME MAP READY (${Object.keys(st.phonemeTracksById).length})`);
+      } catch (err) {
+        st.phonemeMap = null;
+        st.phonemeTracksById = {};
+        ui.phonemeLine.textContent = 'PHONEME: MAP UNAVAILABLE';
+      }
+    }
+
+    async function loadPrecomputedDataset() {
+      try {
+        const res = await fetch('./WAV_waves/shield_tuner_dataset.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        st.precomputedDataset = data;
+        st.processedTracks = {};
+        (data.tracks || []).forEach(track => {
+          if (!track?.id) return;
+          st.processedTracks[track.id] = track;
+        });
+        syncDatasetGlobal();
+        if (st.currentTrack && st.processedTracks[st.currentTrack.id]) {
+          applyTrackAnalysisToRuntime(st.currentTrack);
+          updateTrackMeta();
+        }
+        setStatus(`PRECOMPUTED DATA READY (${Object.keys(st.processedTracks).length})`);
+      } catch (err) {
+        // fallback: live processing buttons still available
+      }
+    }
+
+    async function loadManifest() {
+      setStatus('LOADING MANIFEST...');
+      const res = await fetch('./WAV_waves/manifest.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error('MANIFEST_LOAD_FAIL');
+      st.manifest = await res.json();
+      ui.trackSelect.innerHTML = '';
+      st.manifest.tracks.forEach((track, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `${String(track.track_number).padStart(2, '0')} // ${track.title}`;
+        ui.trackSelect.appendChild(opt);
+      });
+      if (st.manifest.tracks.length) {
+        await setCurrentTrack(0);
+      }
+      setStatus(`MANIFEST READY (${st.manifest.tracks.length} TRACKS)`);
+    }
+
+    async function setCurrentTrack(idx) {
+      if (!st.manifest?.tracks?.length) return;
+      const i = clamp(idx, 0, st.manifest.tracks.length - 1);
+      st.currentTrackIndex = i;
+      st.currentTrack = st.manifest.tracks[i];
+      st.currentPhonemeTrack = st.phonemeTracksById[st.currentTrack.id] || null;
+      st.activePhonemeSegment = null;
+      st.activePhonemeIndex = -1;
+      ui.trackSelect.value = String(i);
+      ui.wavPlayer.src = st.currentTrack.path;
+      ui.wavPlayer.playbackRate = parseFloat(ui.rateSlider.value);
+      updateTrackMeta();
+      if (st.processedTracks[st.currentTrack.id]) applyTrackAnalysisToRuntime(st.currentTrack);
+    }
+
+    function exportDataset() {
+      syncDatasetGlobal();
+      const payload = JSON.stringify(st.dataset, null, 2);
+      triggerDownload('shield_tuner_dataset.json', new Blob([payload], { type: 'application/json' }));
+      setStatus('DATASET EXPORTED');
+    }
+
+    // === Interaction / raycast ===
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let draggedNode = null;
+    let lastSculptPoint = null;
+    let isDragging = false;
+
+    function showMode(text) {
+      ui.modeIndicator.textContent = text;
+      ui.modeIndicator.classList.add('show');
+      setTimeout(() => ui.modeIndicator.classList.remove('show'), 800);
+    }
+
+    function handlePointerDown(e) {
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      isDragging = true;
+
+      if (st.interactionMode === 'SCULPT') {
+        const intersects = raycaster.intersectObject(mesh);
+        if (intersects.length > 0) {
+          lastSculptPoint = intersects[0].point;
+          controls.enabled = false;
+        }
+      } else if (st.interactionMode === 'NODE') {
+        const intersects = raycaster.intersectObjects(markers);
+        if (intersects.length > 0) {
+          draggedNode = intersects[0].object.userData.node;
+          draggedNode.isGrabbed = true;
+          liveSynth.triggerAttack(Tone.Frequency(draggedNode.midi, 'midi').toNote());
+          const theta = Math.atan2(draggedNode.pos.z, draggedNode.pos.x);
+          updateFormants(theta);
+          controls.enabled = false;
+        }
+      } else if (st.interactionMode === 'ORBITAL') {
+        const allOrbit = orbitStepMarkers.flat();
+        const intersects = raycaster.intersectObjects(allOrbit);
+        if (intersects.length > 0) {
+          const marker = intersects[0].object;
+          const { trackIdx, step } = marker.userData;
+          st.orbitSequence[trackIdx][step] = !st.orbitSequence[trackIdx][step];
+          marker.material.opacity = st.orbitSequence[trackIdx][step] ? 0.9 : 0.3;
+          marker.scale.setScalar(st.orbitSequence[trackIdx][step] ? 1.5 : 1.0);
+          const orbitMidi = 60 + (trackIdx * 12) + step;
+          liveSynth.triggerAttackRelease(Tone.Frequency(orbitMidi, 'midi').toNote(), '16n');
+        }
+      }
+    }
+
+    function handlePointerMove(e) {
+      if (!isDragging) return;
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+
+      if (st.interactionMode === 'SCULPT' && lastSculptPoint) {
+        const intersects = raycaster.intersectObject(mesh);
+        if (intersects.length > 0) {
+          const p = intersects[0].point;
+          nodes.forEach(node => {
+            const dist = node.basePos.distanceTo(p);
+            const influence = Math.max(0, 1 - (dist / st.sculptRadius));
+            if (influence > 0) {
+              node.addTerrain(influence * st.terrainGain * 0.05);
+              if (Math.random() < influence * 0.2) {
+                const theta = Math.atan2(node.basePos.z, node.basePos.x);
+                updateFormants(theta);
+                liveSynth.triggerAttackRelease(
+                  Tone.Frequency(node.midi, 'midi').toNote(),
+                  '32n',
+                  undefined,
+                  influence * 0.5
+                );
+              }
+            }
+          });
+          lastSculptPoint = p;
+        }
+      } else if (st.interactionMode === 'NODE' && draggedNode) {
+        const direction = raycaster.ray.direction;
+        const origin = raycaster.ray.origin;
+        const a = direction.lengthSq();
+        const b = 2 * direction.dot(origin);
+        const c = origin.lengthSq() - sphereRadius * sphereRadius;
+        const discriminant = b * b - 4 * a * c;
+        if (discriminant >= 0) {
+          const t = (-b - Math.sqrt(discriminant)) / (2 * a);
+          const p = origin.clone().add(direction.clone().multiplyScalar(t));
+          draggedNode.pos.copy(p);
+          draggedNode.energy = 1;
+          const theta = Math.atan2(draggedNode.pos.z, draggedNode.pos.x);
+          updateFormants(theta);
+        }
+      }
+    }
+
+    function handlePointerUp() {
+      isDragging = false;
+      controls.enabled = true;
+      if (draggedNode) {
+        liveSynth.triggerRelease(Tone.Frequency(draggedNode.midi, 'midi').toNote());
+        draggedNode.isGrabbed = false;
+        draggedNode = null;
+      }
+      lastSculptPoint = null;
+    }
+
+    window.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
+
+    // === UI Events ===
+    ui.btnMode.onclick = () => {
+      if (st.interactionMode === 'SCULPT') {
+        st.interactionMode = 'NODE';
+        ui.btnMode.textContent = 'MODE: NODE';
+        showMode('NODE');
+        orbits.forEach(o => o.visible = false);
+        orbitStepMarkers.forEach(track => track.forEach(m => m.visible = false));
+        markers.forEach(m => m.material.opacity = 0.4);
+      } else if (st.interactionMode === 'NODE') {
+        st.interactionMode = 'ORBITAL';
+        ui.btnMode.textContent = 'MODE: ORBITAL';
+        showMode('ORBITAL');
+        orbits.forEach(o => o.visible = true);
+        orbitStepMarkers.forEach(track => track.forEach(m => m.visible = true));
+        markers.forEach(m => m.material.opacity = 0.0);
+      } else {
+        st.interactionMode = 'SCULPT';
+        ui.btnMode.textContent = 'MODE: SCULPT';
+        showMode('SCULPT');
+        orbits.forEach(o => o.visible = false);
+        orbitStepMarkers.forEach(track => track.forEach(m => m.visible = false));
+        markers.forEach(m => m.material.opacity = 0.0);
+      }
+    };
+
+    ui.btnMood.onclick = () => {
+      currentMoodIdx = (currentMoodIdx + 1) % MOODS.length;
+      updateMood();
+    };
+
+    ui.btnRecord.onclick = () => {
+      st.isSampling = !st.isSampling;
+      ui.btnRecord.classList.toggle('active', st.isSampling);
+      ui.btnRecord.textContent = st.isSampling ? 'SAMPLING_ON' : 'SAMPLING_OFF';
+    };
+
+    ui.btnClear.onclick = () => {
+      nodes.forEach(n => n.resetTerrain());
+      st.sequence = new Array(STEPS).fill(null).map(() => []);
+      for (let i = 0; i < 3; i++) st.orbitSequence[i].fill(false);
+      orbitStepMarkers.forEach(track => track.forEach(m => {
+        m.material.opacity = 0.3;
+        m.scale.setScalar(1.0);
+      }));
+      setStatus('TERRAIN RESET');
+    };
+
+    ui.btnLight.onclick = () => {
+      st.sunEnabled = !st.sunEnabled;
+      ui.btnLight.classList.toggle('active', st.sunEnabled);
+      ui.btnLight.textContent = st.sunEnabled ? 'SUN: ON' : 'SUN: OFF';
+      sunLight.visible = st.sunEnabled;
+      sunMesh.visible = st.sunEnabled;
+    };
+
+    ui.terrainSlider.oninput = () => { st.terrainGain = parseFloat(ui.terrainSlider.value); };
+    ui.sculptSlider.oninput = () => { st.sculptRadius = parseFloat(ui.sculptSlider.value); };
+    ui.springSlider.oninput = () => { st.springK = parseFloat(ui.springSlider.value); };
+    ui.sunSlider.oninput = () => { st.sunSpeed = parseFloat(ui.sunSlider.value); };
+    ui.mapDepthSlider.oninput = () => { st.mapDepth = parseFloat(ui.mapDepthSlider.value); };
+    ui.phonemeInfluenceSlider.oninput = () => { st.phonemeInfluence = parseFloat(ui.phonemeInfluenceSlider.value); };
+
+    ui.rateSlider.oninput = () => {
+      ui.wavPlayer.playbackRate = parseFloat(ui.rateSlider.value);
+    };
+
+    ui.filterSlider.oninput = () => {
+      if (st.filterNode) st.filterNode.frequency.value = parseFloat(ui.filterSlider.value);
+    };
+
+    ui.btnPlayWav.onclick = async () => {
+      try {
+        await Tone.start();
+        const ctx = ensureAudioGraph();
+        if (ctx.state === 'suspended') await ctx.resume();
+        if (!st.currentTrack) return;
+        if (!ui.wavPlayer.src) ui.wavPlayer.src = st.currentTrack.path;
+        await ui.wavPlayer.play();
+        setStatus(`PLAY WAV ${st.currentTrack.track_number}`);
+      } catch (err) {
+        setStatus(`PLAY FAIL ${err.message || err}`, true);
+      }
+    };
+
+    ui.btnStopWav.onclick = () => {
+      ui.wavPlayer.pause();
+      ui.wavPlayer.currentTime = 0;
+      setStatus('WAV STOP');
+    };
+
+    ui.trackSelect.onchange = async () => {
+      const idx = parseInt(ui.trackSelect.value, 10);
+      if (!Number.isFinite(idx)) return;
+      await setCurrentTrack(idx);
+    };
+
+    ui.btnProcessTrack.onclick = async () => {
+      if (!st.currentTrack) return;
+      try {
+        await processTrack(st.currentTrack);
+        applyTrackAnalysisToRuntime(st.currentTrack);
+        updateTrackMeta();
+        setStatus(`TRACK ${st.currentTrack.track_number} PROCESSED`);
+      } catch (err) {
+        setStatus(`PROCESS TRACK FAIL ${err.message || err}`, true);
+      }
+    };
+
+    ui.btnProcessAll.onclick = async () => {
+      try {
+        await processAllTracks();
+      } catch (err) {
+        setStatus(`PROCESS ALL FAIL ${err.message || err}`, true);
+      }
+    };
+
+    ui.btnExportData.onclick = () => {
+      exportDataset();
+    };
+
+    ui.btnPhonemeShape.onclick = () => {
+      st.usePhonemeShape = !st.usePhonemeShape;
+      ui.btnPhonemeShape.classList.toggle('active', st.usePhonemeShape);
+      ui.btnPhonemeShape.textContent = st.usePhonemeShape ? 'PHONEME_SHAPE: ON' : 'PHONEME_SHAPE: OFF';
+      setStatus(st.usePhonemeShape ? 'PHONEME SHAPE ON' : 'PHONEME SHAPE OFF');
+    };
+
+    ui.btnPuppet.onclick = async () => {
+      if (!st.currentTrack) return;
+      if (!st.processedTracks[st.currentTrack.id]) {
+        await processTrack(st.currentTrack);
+      }
+      applyTrackAnalysisToRuntime(st.currentTrack);
+      st.isPuppet = !st.isPuppet;
+      ui.btnPuppet.classList.toggle('active', st.isPuppet);
+      ui.btnPuppet.textContent = st.isPuppet ? 'PUPPET_ON' : 'PUPPET_RENDER';
+      setStatus(st.isPuppet ? 'PUPPET MODE ON' : 'PUPPET MODE OFF');
+    };
+
+    ui.btnHelp.onclick = () => {
+      ui.tutorialOverlay.style.display = 'flex';
+    };
+
+    ui.tutNext.onclick = async () => {
+      ui.tutorialOverlay.style.display = 'none';
+      try {
+        await Tone.start();
+        const ctx = ensureAudioGraph();
+        if (ctx.state === 'suspended') await ctx.resume();
+      } catch (err) {
+        // ignore
+      }
+    };
+
+    ui.wavPlayer.addEventListener('ended', () => {
+      setStatus('WAV ENDED');
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // === Animation ===
+    let maxTerrain = 0;
+    let sunAngle = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const now = Date.now();
+      const elapsed = (now - st.loopStartTime) % st.loopDuration;
+      const progress = elapsed / st.loopDuration;
+      const currentStep = Math.floor(progress * STEPS);
+      const currentOrbitStep = Math.floor(progress * STEPS_PER_ORBIT);
+
+      if (st.sunEnabled) {
+        sunAngle += st.sunSpeed * 0.01;
+        const sunDistance = 8;
+        sunLight.position.set(
+          Math.cos(sunAngle) * sunDistance,
+          Math.sin(sunAngle * 0.5) * 3 + 2,
+          Math.sin(sunAngle) * sunDistance
+        );
+        sunMesh.position.copy(sunLight.position);
+        moonLight.position.set(-sunLight.position.x, sunLight.position.y * 0.5, -sunLight.position.z);
+      }
+
+      if (currentStep !== st.lastStep) {
+        st.sequence[currentStep].forEach(note => {
+          const theta = Math.atan2(note.pos.z, note.pos.x);
+          updateFormants(theta);
+          ghostSynth.triggerAttackRelease(
+            Tone.Frequency(note.midi, 'midi').toNote(),
+            '16n',
+            undefined,
+            note.life * 0.7
+          );
+          const node = nodes[note.nodeIdx];
+          if (node) node.addTerrain(note.life * 0.3);
+        });
+        st.lastStep = currentStep;
+      }
+
+      if (currentOrbitStep !== st.lastOrbitStep) {
+        for (let i = 0; i < 3; i++) {
+          if (st.orbitSequence[i][currentOrbitStep]) {
+            const midi = 60 + (i * 12) + currentOrbitStep;
+            ghostSynth.triggerAttackRelease(Tone.Frequency(midi, 'midi').toNote(), '16n');
+          }
+        }
+        st.lastOrbitStep = currentOrbitStep;
+      }
+
+      if (st.isSampling && draggedNode) {
+        if (!st.sequence[currentStep].some(n => n.nodeIdx === draggedNode.index)) {
+          st.sequence[currentStep].push({
+            nodeIdx: draggedNode.index,
+            midi: draggedNode.midi,
+            pos: draggedNode.pos.clone(),
+            life: 1.0
+          });
+        }
+      }
+
+      if (st.isPuppet || !ui.wavPlayer.paused) {
+        applyWavTerrainMapping();
+      }
+
+      maxTerrain = 0;
+      for (let i = 0; i < nodes.length; i++) {
+        const node = nodes[i];
+        node.update(st.springK, st.damping);
+        positions.setXYZ(node.index, node.pos.x, node.pos.y, node.pos.z);
+
+        const c = getTerrainColor(node.terrainHeight);
+        colors.setXYZ(node.index, c.r, c.g, c.b);
+
+        maxTerrain = Math.max(maxTerrain, node.terrainHeight);
+      }
+
+      geometry.attributes.position.needsUpdate = true;
+      geometry.attributes.color.needsUpdate = true;
+      geometry.computeVertexNormals();
+
+      wireframe.geometry.dispose();
+      wireframe.geometry = new THREE.WireframeGeometry(geometry);
+
+      for (let i = 0; i < markers.length; i++) {
+        const marker = markers[i];
+        const node = nodes[i];
+        marker.position.copy(node.pos);
+        if (st.interactionMode === 'NODE') {
+          const scale = node.isGrabbed ? 2.5 : (1.0 + node.energy * 2.0);
+          marker.scale.setScalar(scale);
+          marker.material.opacity = node.isGrabbed ? 1.0 : (0.4 + node.energy * 0.35);
+        }
+      }
+
+      orbitStepMarkers.forEach((track, trackIdx) => {
+        track.forEach((marker, step) => {
+          if (step === currentOrbitStep) {
+            const pulse = Math.sin(Date.now() * 0.01) * 0.3 + 1.2;
+            marker.scale.setScalar(st.orbitSequence[trackIdx][step] ? pulse * 1.5 : pulse);
+          } else {
+            marker.scale.setScalar(st.orbitSequence[trackIdx][step] ? 1.5 : 1.0);
+          }
+        });
+      });
+
+      const cls = st.activePhonemeSegment?.class || '--';
+      ui.audioLine.textContent = `AUDIO: RMS ${fmtNum(st.spectralRms, 4)} | CENTROID ${fmtNum(st.spectralCentroid, 1)}HZ | TERRAIN PEAK ${fmtNum(maxTerrain, 2)} | CLASS ${cls}`;
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // === boot ===
+    async function boot() {
+      updateMood();
+      orbits.forEach(o => o.visible = false);
+      orbitStepMarkers.forEach(track => track.forEach(m => m.visible = false));
+      setStatus('BOOTING SHIELD TUNER');
+      try {
+        await loadManifest();
+        await loadPhonemeMap();
+        await loadPrecomputedDataset();
+        if (st.currentTrack) {
+          st.currentPhonemeTrack = st.phonemeTracksById[st.currentTrack.id] || null;
+          updateTrackMeta();
+        }
+      } catch (err) {
+        setStatus(`BOOT FAIL ${err.message || err}`, true);
+      }
+      animate();
+    }
+
+    boot();
+    console.log('[MORPHOS-160] Shield Tuner initialized');
+  </script>
+</body>
+</html>

@@ -1,0 +1,3578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>TXA Shield Alpha Prime // WAV-First</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+    :root {
+      --bg0: #070b0f;
+      --bg1: #111722;
+      --ink: #e8ede6;
+      --muted: #99a6ae;
+      --line: rgba(255,255,255,0.16);
+      --panel: rgba(13, 20, 30, 0.82);
+      --accent-cyan: #33d6d0;
+      --accent-copper: #ff8f4d;
+      --accent-lime: #9be564;
+      --warn: #ff4f6d;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      color: var(--ink);
+      font-family: 'Sora', sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(51,214,208,0.16), transparent 40%),
+        radial-gradient(circle at 80% 0%, rgba(255,143,77,0.15), transparent 38%),
+        linear-gradient(165deg, var(--bg0), var(--bg1));
+      overflow: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+      opacity: 0.32;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 10px;
+      padding: 12px;
+    }
+
+    .hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      backdrop-filter: blur(10px);
+    }
+
+    .title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      font-size: 11px;
+      font-family: 'IBM Plex Mono', monospace;
+      color: var(--muted);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .status {
+      font-size: 11px;
+      font-family: 'IBM Plex Mono', monospace;
+      color: var(--accent-cyan);
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      text-align: right;
+      max-width: 50vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+    }
+
+    .cell { min-height: 34px; }
+    .span-2 { grid-column: span 2; }
+    .span-3 { grid-column: span 3; }
+    .span-4 { grid-column: span 4; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+
+    .btn,
+    .sel,
+    .txt,
+    .rng {
+      width: 100%;
+      min-height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: rgba(255,255,255,0.02);
+      color: var(--ink);
+      font-size: 11px;
+      font-family: 'IBM Plex Mono', monospace;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .btn {
+      cursor: pointer;
+      transition: 120ms ease;
+      padding: 0 8px;
+    }
+
+    .btn:hover { border-color: var(--accent-cyan); }
+    .btn:active { transform: translateY(1px); }
+    .btn.accent { border-color: var(--accent-copper); color: var(--accent-copper); }
+    .btn.warn { border-color: var(--warn); color: var(--warn); }
+    .btn.good { border-color: var(--accent-lime); color: var(--accent-lime); }
+    .btn.active {
+      background: rgba(51,214,208,0.12);
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+    }
+
+    .sel {
+      padding: 0 8px;
+      outline: none;
+    }
+
+    .txt {
+      padding: 0 8px;
+      outline: none;
+      text-transform: none;
+      font-size: 11px;
+      letter-spacing: 0.2px;
+    }
+
+    .sel:focus,
+    .txt:focus,
+    .rng:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 1px rgba(51,214,208,0.25);
+    }
+
+    .label {
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      font-family: 'IBM Plex Mono', monospace;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .tool-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: rgba(0,0,0,0.24);
+      padding: 0 8px;
+      font-size: 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .main {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 10px;
+    }
+
+    .panel {
+      min-height: 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .panel.side {
+      overflow: auto;
+    }
+
+    .panel-title {
+      font-size: 11px;
+      font-family: 'IBM Plex Mono', monospace;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .canvas-wrap {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: rgba(0,0,0,0.35);
+      position: relative;
+      min-height: 0;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: auto;
+    }
+
+    #wave-canvas { height: 48vh; }
+    #segment-canvas { height: 18vh; }
+
+    .transport {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 8px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px;
+      background: rgba(0,0,0,0.2);
+    }
+
+    #seek-slider {
+      width: 100%;
+      min-height: 26px;
+      appearance: none;
+      background: transparent;
+    }
+
+    #seek-slider::-webkit-slider-runnable-track {
+      height: 2px;
+      background: rgba(255,255,255,0.28);
+    }
+
+    #seek-slider::-webkit-slider-thumb {
+      appearance: none;
+      width: 10px;
+      height: 14px;
+      margin-top: -6px;
+      background: var(--accent-cyan);
+      border: 1px solid rgba(0,0,0,0.4);
+      cursor: pointer;
+    }
+
+    .mono {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .box {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(0,0,0,0.22);
+      padding: 8px;
+      min-height: 56px;
+    }
+
+    .class-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .class-btn {
+      min-height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.02);
+      color: #fff;
+      cursor: pointer;
+      font-size: 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      transition: 120ms ease;
+    }
+
+    .class-btn:hover { transform: translateY(-1px); }
+    .class-btn.active {
+      border-color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.55);
+    }
+
+    .shape-table {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 8px;
+      font-size: 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .shape-table .v {
+      color: var(--ink);
+      text-align: right;
+    }
+
+    .log {
+      min-height: 120px;
+      max-height: 24vh;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(0,0,0,0.3);
+      padding: 8px;
+      font-size: 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      color: var(--muted);
+      line-height: 1.4;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      white-space: pre-wrap;
+    }
+
+    .log.compact {
+      min-height: 84px;
+      max-height: 15vh;
+    }
+
+    @media (max-width: 1150px) {
+      .main {
+        grid-template-columns: 1fr;
+      }
+      #wave-canvas { height: 36vh; }
+      #segment-canvas { height: 14vh; }
+    }
+
+    @media (max-width: 760px) {
+      .app { padding: 8px; gap: 8px; }
+      .toolbar {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+      .span-2,.span-3,.span-4,.span-5,.span-6 { grid-column: span 6; }
+      .status { max-width: 62vw; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hdr">
+      <div>
+        <div class="title">TXA Shield Alpha Prime</div>
+        <div class="subtitle">WAV-First Phoneme Cartography and Segment Control Surface</div>
+      </div>
+      <div id="status" class="status">BOOTING...</div>
+    </header>
+
+    <section class="toolbar">
+      <div class="cell span-4">
+        <div class="label">Track Source</div>
+        <select id="track-select" class="sel"></select>
+      </div>
+      <div class="cell span-2">
+        <div class="label">Manifest</div>
+        <button id="btn-reload" class="btn">Reload Assets</button>
+      </div>
+      <div class="cell span-2">
+        <div class="label">Playback</div>
+        <button id="btn-play" class="btn good">Play/Pause</button>
+      </div>
+      <div class="cell span-2">
+        <div class="label">Transport</div>
+        <button id="btn-stop" class="btn warn">Stop</button>
+      </div>
+      <div class="cell span-2">
+        <div class="label">Rebuild</div>
+        <button id="btn-analyze" class="btn accent">Analyze WAV</button>
+      </div>
+
+      <div class="cell span-3">
+        <div class="label">RMS Gate Bias</div>
+        <input id="rms-bias" type="range" class="rng" min="-0.45" max="0.45" step="0.01" value="0">
+      </div>
+      <div class="cell span-3">
+        <div class="label">Flux Split Bias</div>
+        <input id="flux-bias" type="range" class="rng" min="-0.55" max="1.8" step="0.01" value="0">
+      </div>
+      <div class="cell span-2">
+        <div class="label">Map Reset</div>
+        <button id="btn-reset-map" class="btn">Reset To Map</button>
+      </div>
+      <div class="cell span-2">
+        <div class="label">Export Track</div>
+        <button id="btn-export-track" class="btn">Export JSON</button>
+      </div>
+      <div class="cell span-2">
+        <div class="label">Export Session</div>
+        <button id="btn-export-session" class="btn">Export Session</button>
+      </div>
+
+      <div class="cell span-3">
+        <div class="label">Segmentation Mode</div>
+        <select id="algo-mode" class="sel">
+          <option value="RULE_HEURISTIC">RULE HEURISTIC</option>
+          <option value="KMEANS_VITERBI">KMEANS VITERBI</option>
+          <option value="NOVELTY_PEAKS">NOVELTY PEAKS</option>
+          <option value="ENSEMBLE_FUSION">ENSEMBLE FUSION</option>
+        </select>
+      </div>
+      <div class="cell span-2">
+        <div class="label">RL Optimizer</div>
+        <button id="btn-rl-tune" class="btn accent">RL Tune</button>
+      </div>
+      <div class="cell span-2">
+        <div class="label">Deconstruct</div>
+        <button id="btn-decompose" class="btn">Symbol Decode</button>
+      </div>
+      <div class="cell span-2">
+        <div class="label">WaveDNA</div>
+        <button id="btn-wave-dna" class="btn good">Build WaveDNA</button>
+      </div>
+      <div class="cell span-2">
+        <div class="label">Reanimate</div>
+        <button id="btn-reanimate" class="btn accent">Puppet Render</button>
+      </div>
+      <div class="cell span-2">
+        <div class="label">Export WaveDNA</div>
+        <button id="btn-export-wave-dna" class="btn">Export WaveDNA</button>
+      </div>
+      <div class="cell span-3">
+        <div class="label">ASR Endpoint</div>
+        <input id="asr-endpoint" class="txt" value="" placeholder="http://127.0.0.1:8765/asr/transcribe">
+      </div>
+      <div class="cell span-2">
+        <div class="label">External STT</div>
+        <button id="btn-run-asr" class="btn">Run ASR</button>
+      </div>
+
+      <div class="cell span-6 tool-meta" id="track-meta">TRACK: --</div>
+      <div class="cell span-6 tool-meta" id="analysis-meta">ANALYSIS: --</div>
+    </section>
+
+    <section class="main">
+      <article class="panel">
+        <div class="panel-title">WAV Ground Truth</div>
+        <div class="canvas-wrap"><canvas id="wave-canvas"></canvas></div>
+        <div class="canvas-wrap"><canvas id="segment-canvas"></canvas></div>
+        <div class="transport">
+          <div class="mono" id="time-now">00:00.00</div>
+          <input id="seek-slider" type="range" min="0" max="1000" value="0">
+          <div class="mono" id="time-end">00:00.00</div>
+        </div>
+      </article>
+
+      <aside class="panel side">
+        <div class="panel-title">Segment Tools</div>
+
+        <div class="grid2">
+          <div class="box">
+            <div class="label">Active Segment</div>
+            <div id="active-segment" class="mono">NONE</div>
+          </div>
+          <div class="box">
+            <div class="label">Selected Segment</div>
+            <div id="selected-segment" class="mono">NONE</div>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="label">Class Assign</div>
+          <div id="class-grid" class="class-grid"></div>
+        </div>
+
+        <div class="grid2">
+          <button id="btn-seg-prev" class="btn">Seg Prev</button>
+          <button id="btn-seg-next" class="btn">Seg Next</button>
+          <button id="btn-split" class="btn">Split At Cursor</button>
+          <button id="btn-merge" class="btn">Merge With Next</button>
+          <button id="btn-revert-seg" class="btn">Revert Segment</button>
+          <button id="btn-center-active" class="btn">Select Active</button>
+        </div>
+
+        <div class="box">
+          <div class="label">Articulation Shape</div>
+          <div id="shape-table" class="shape-table"></div>
+        </div>
+
+        <div class="box">
+          <div class="label">Class Distribution</div>
+          <div id="class-counts" class="mono">--</div>
+        </div>
+
+        <div class="box">
+          <div class="label">WaveDNA Summary</div>
+          <div id="wave-model-summary" class="mono">--</div>
+        </div>
+
+        <div class="box">
+          <div class="label">Multi-Symbol Deconstruction</div>
+          <div id="decomp-summary" class="mono">--</div>
+          <div id="symbol-stream" class="log compact">NO SYMBOL STREAM.</div>
+        </div>
+
+        <div class="box">
+          <div class="label">TXA Markup</div>
+          <div id="txa-markup" class="log compact">NO MARKUP.</div>
+        </div>
+
+        <div class="box">
+          <div class="label">Transcript Stack</div>
+          <div id="asr-transcript" class="log compact">NO TRANSCRIPT.</div>
+        </div>
+
+        <div class="log" id="event-log">NO EVENTS.</div>
+      </aside>
+    </section>
+  </div>
+
+  <audio id="player" preload="metadata"></audio>
+
+  <script>
+    const CLASS_LIBRARY = {
+      SIL:       { arpa: 'PAUSE', color: '#5a5a5a', shape: { voiceGain: 0.82, noiseGain: 0.62, consonantTightness: 0.92, vowelFlow: 0.95, releaseScale: 0.90, vibratoBoost: 0.0000 } },
+      STOP:      { arpa: 'T/K/P', color: '#ff8a62', shape: { voiceGain: 1.08, noiseGain: 1.16, consonantTightness: 1.28, vowelFlow: 0.96, releaseScale: 0.96, vibratoBoost: 0.0005 } },
+      FRIC:      { arpa: 'S/SH/F', color: '#ff4f9f', shape: { voiceGain: 0.94, noiseGain: 1.28, consonantTightness: 1.34, vowelFlow: 0.92, releaseScale: 0.94, vibratoBoost: 0.0003 } },
+      VOW_BACK:  { arpa: 'AO/UW', color: '#2dd5ff', shape: { voiceGain: 1.22, noiseGain: 0.86, consonantTightness: 1.00, vowelFlow: 1.24, releaseScale: 1.10, vibratoBoost: 0.0030 } },
+      VOW_MID:   { arpa: 'AH/EH', color: '#6fe9b9', shape: { voiceGain: 1.20, noiseGain: 0.90, consonantTightness: 1.04, vowelFlow: 1.22, releaseScale: 1.08, vibratoBoost: 0.0035 } },
+      VOW_FRONT: { arpa: 'IY/AE', color: '#87f258', shape: { voiceGain: 1.16, noiseGain: 0.94, consonantTightness: 1.08, vowelFlow: 1.18, releaseScale: 1.06, vibratoBoost: 0.0025 } },
+      SONORANT:  { arpa: 'M/N/L/R', color: '#ffd66b', shape: { voiceGain: 1.10, noiseGain: 0.82, consonantTightness: 1.06, vowelFlow: 1.12, releaseScale: 1.08, vibratoBoost: 0.0015 } },
+      MIX:       { arpa: 'AX', color: '#c4b5fd', shape: { voiceGain: 1.02, noiseGain: 1.02, consonantTightness: 1.12, vowelFlow: 1.04, releaseScale: 1.00, vibratoBoost: 0.0010 } }
+    };
+
+    const CLASS_ORDER = ['SIL', 'STOP', 'FRIC', 'VOW_BACK', 'VOW_MID', 'VOW_FRONT', 'SONORANT', 'MIX'];
+    const CLASS_SYMBOL = {
+      SIL: '_',
+      STOP: '!',
+      FRIC: '~',
+      VOW_BACK: 'U',
+      VOW_MID: 'A',
+      VOW_FRONT: 'I',
+      SONORANT: 'N',
+      MIX: '*'
+    };
+    const DEFAULT_LEXICON = [
+      'THE','OF','AND','TO','IN','A','IS','FOR','WITH','ON','BY',
+      'SHIELD','FORGE','FIRE','METAL','SILVER','GOLD','TIN','BRASS',
+      'THETIS','VULCAN','OCEAN','CITY','PEACE','WAR','FATE',
+      'DANCE','RING','AXLE','SKY','FIELD','GRAIN','VINE','LION','DOG'
+    ];
+    const WORD_PHONEME_OVERRIDES = {
+      THE: ['DH', 'AH'],
+      A: ['AH'],
+      AND: ['AE', 'N', 'D'],
+      TO: ['T', 'UW'],
+      OF: ['AH', 'V'],
+      SHIELD: ['SH', 'IY', 'L', 'D'],
+      FORGE: ['F', 'AO', 'R', 'JH'],
+      FIRE: ['F', 'AY', 'ER'],
+      OCEAN: ['OW', 'SH', 'AH', 'N'],
+      PEACE: ['P', 'IY', 'S'],
+      WAR: ['W', 'AO', 'R'],
+      FATE: ['F', 'EY', 'T'],
+      DANCE: ['D', 'AE', 'N', 'S'],
+      SKY: ['S', 'K', 'AY'],
+      LION: ['L', 'AY', 'AH', 'N']
+    };
+    const DIGRAPH_PHONEME_RULES = [
+      ['TION', ['SH', 'AH', 'N']],
+      ['SION', ['ZH', 'AH', 'N']],
+      ['CH', ['CH']],
+      ['SH', ['SH']],
+      ['TH', ['TH']],
+      ['PH', ['F']],
+      ['WH', ['W']],
+      ['CK', ['K']],
+      ['NG', ['NG']],
+      ['QU', ['K', 'W']],
+      ['EE', ['IY']],
+      ['EA', ['IY']],
+      ['OO', ['UW']],
+      ['OW', ['OW']],
+      ['OI', ['OY']],
+      ['OY', ['OY']],
+      ['AY', ['EY']],
+      ['AI', ['EY']],
+      ['ER', ['ER']],
+      ['IR', ['ER']],
+      ['UR', ['ER']]
+    ];
+    const LETTER_PHONEME = {
+      A: ['AH'], B: ['B'], C: ['K'], D: ['D'], E: ['EH'], F: ['F'], G: ['G'],
+      H: ['HH'], I: ['IH'], J: ['JH'], K: ['K'], L: ['L'], M: ['M'], N: ['N'],
+      O: ['OW'], P: ['P'], Q: ['K'], R: ['R'], S: ['S'], T: ['T'], U: ['UH'],
+      V: ['V'], W: ['W'], X: ['K', 'S'], Y: ['Y'], Z: ['Z']
+    };
+    const VOWEL_ARPA = new Set(['AA', 'AE', 'AH', 'AO', 'AW', 'AY', 'EH', 'ER', 'EY', 'IH', 'IY', 'OW', 'OY', 'UH', 'UW']);
+    const PHONEME_PROFILE = {
+      AA: { f1: 730, f2: 1090, f3: 2440, noise: 0.04, voiced: 1 },
+      AE: { f1: 660, f2: 1720, f3: 2410, noise: 0.04, voiced: 1 },
+      AH: { f1: 620, f2: 1240, f3: 2550, noise: 0.04, voiced: 1 },
+      AO: { f1: 570, f2: 840, f3: 2410, noise: 0.04, voiced: 1 },
+      EH: { f1: 530, f2: 1840, f3: 2480, noise: 0.04, voiced: 1 },
+      ER: { f1: 490, f2: 1350, f3: 1700, noise: 0.04, voiced: 1 },
+      EY: { f1: 530, f2: 1840, f3: 2480, noise: 0.04, voiced: 1 },
+      IH: { f1: 400, f2: 1990, f3: 2550, noise: 0.04, voiced: 1 },
+      IY: { f1: 270, f2: 2290, f3: 3010, noise: 0.03, voiced: 1 },
+      OW: { f1: 450, f2: 900, f3: 2500, noise: 0.03, voiced: 1 },
+      OY: { f1: 570, f2: 900, f3: 2400, noise: 0.04, voiced: 1 },
+      UH: { f1: 440, f2: 1020, f3: 2240, noise: 0.03, voiced: 1 },
+      UW: { f1: 300, f2: 870, f3: 2240, noise: 0.03, voiced: 1 },
+      B: { f1: 320, f2: 1100, f3: 2400, noise: 0.22, voiced: 1 },
+      CH: { f1: 420, f2: 2200, f3: 3100, noise: 0.90, voiced: 0 },
+      D: { f1: 350, f2: 1300, f3: 2500, noise: 0.24, voiced: 1 },
+      DH: { f1: 430, f2: 1650, f3: 2550, noise: 0.30, voiced: 1 },
+      F: { f1: 380, f2: 1400, f3: 2600, noise: 0.80, voiced: 0 },
+      G: { f1: 320, f2: 1300, f3: 2400, noise: 0.20, voiced: 1 },
+      HH: { f1: 420, f2: 1400, f3: 2500, noise: 0.50, voiced: 0 },
+      JH: { f1: 450, f2: 1700, f3: 2800, noise: 0.52, voiced: 1 },
+      K: { f1: 300, f2: 1300, f3: 2200, noise: 0.42, voiced: 0 },
+      L: { f1: 360, f2: 1450, f3: 2850, noise: 0.10, voiced: 1 },
+      M: { f1: 250, f2: 1000, f3: 2100, noise: 0.08, voiced: 1 },
+      N: { f1: 280, f2: 1700, f3: 2600, noise: 0.10, voiced: 1 },
+      NG: { f1: 300, f2: 2000, f3: 2600, noise: 0.09, voiced: 1 },
+      P: { f1: 300, f2: 800, f3: 2000, noise: 0.46, voiced: 0 },
+      R: { f1: 320, f2: 1200, f3: 1650, noise: 0.08, voiced: 1 },
+      S: { f1: 460, f2: 2800, f3: 4200, noise: 0.98, voiced: 0 },
+      SH: { f1: 430, f2: 2100, f3: 3400, noise: 0.88, voiced: 0 },
+      T: { f1: 360, f2: 1500, f3: 2800, noise: 0.58, voiced: 0 },
+      TH: { f1: 420, f2: 1800, f3: 3000, noise: 0.84, voiced: 0 },
+      V: { f1: 420, f2: 1400, f3: 2500, noise: 0.44, voiced: 1 },
+      W: { f1: 320, f2: 900, f3: 2250, noise: 0.07, voiced: 1 },
+      Y: { f1: 300, f2: 2200, f3: 3000, noise: 0.08, voiced: 1 },
+      Z: { f1: 500, f2: 1800, f3: 3000, noise: 0.60, voiced: 1 },
+      ZH: { f1: 450, f2: 1800, f3: 2900, noise: 0.56, voiced: 1 }
+    };
+    const FRAME_MS = 25;
+    const HOP_MS = 10;
+    const FFT_SIZE = 512;
+
+    const ui = {
+      status: document.getElementById('status'),
+      trackSelect: document.getElementById('track-select'),
+      btnReload: document.getElementById('btn-reload'),
+      btnPlay: document.getElementById('btn-play'),
+      btnStop: document.getElementById('btn-stop'),
+      btnAnalyze: document.getElementById('btn-analyze'),
+      btnResetMap: document.getElementById('btn-reset-map'),
+      btnExportTrack: document.getElementById('btn-export-track'),
+      btnExportSession: document.getElementById('btn-export-session'),
+      algoMode: document.getElementById('algo-mode'),
+      btnRlTune: document.getElementById('btn-rl-tune'),
+      btnDecompose: document.getElementById('btn-decompose'),
+      btnWaveDna: document.getElementById('btn-wave-dna'),
+      btnReanimate: document.getElementById('btn-reanimate'),
+      btnExportWaveDna: document.getElementById('btn-export-wave-dna'),
+      asrEndpoint: document.getElementById('asr-endpoint'),
+      btnRunAsr: document.getElementById('btn-run-asr'),
+      rmsBias: document.getElementById('rms-bias'),
+      fluxBias: document.getElementById('flux-bias'),
+      trackMeta: document.getElementById('track-meta'),
+      analysisMeta: document.getElementById('analysis-meta'),
+      waveCanvas: document.getElementById('wave-canvas'),
+      segmentCanvas: document.getElementById('segment-canvas'),
+      seekSlider: document.getElementById('seek-slider'),
+      timeNow: document.getElementById('time-now'),
+      timeEnd: document.getElementById('time-end'),
+      activeSegment: document.getElementById('active-segment'),
+      selectedSegment: document.getElementById('selected-segment'),
+      classGrid: document.getElementById('class-grid'),
+      btnSegPrev: document.getElementById('btn-seg-prev'),
+      btnSegNext: document.getElementById('btn-seg-next'),
+      btnSplit: document.getElementById('btn-split'),
+      btnMerge: document.getElementById('btn-merge'),
+      btnRevertSeg: document.getElementById('btn-revert-seg'),
+      btnCenterActive: document.getElementById('btn-center-active'),
+      shapeTable: document.getElementById('shape-table'),
+      classCounts: document.getElementById('class-counts'),
+      waveModelSummary: document.getElementById('wave-model-summary'),
+      decompSummary: document.getElementById('decomp-summary'),
+      symbolStream: document.getElementById('symbol-stream'),
+      txaMarkup: document.getElementById('txa-markup'),
+      asrTranscript: document.getElementById('asr-transcript'),
+      eventLog: document.getElementById('event-log'),
+      player: document.getElementById('player')
+    };
+
+    const st = {
+      manifest: [],
+      phonemeMap: [],
+      mapById: new Map(),
+      mapByFile: new Map(),
+      mapByTrackNumber: new Map(),
+      trackIndex: -1,
+      audioContext: null,
+      mono: null,
+      sampleRate: 0,
+      duration: 0,
+      segments: [],
+      baseSegments: [],
+      sourceType: 'NONE',
+      thresholds: null,
+      classCounts: {},
+      analysisMode: 'RULE_HEURISTIC',
+      analysisFrames: null,
+      analysisFrameRate: 16000,
+      monoResampled: null,
+      wavePeaks: null,
+      activeSegmentIndex: -1,
+      selectedSegmentIndex: -1,
+      seekDragging: false,
+      corrections: {},
+      sessionLog: [],
+      analysisRevision: 0,
+      analysisScore: 0,
+      analysisMetrics: null,
+      rlSummary: '',
+      decomposition: {
+        classStream: '',
+        arpaStream: '',
+        prosodyStream: '',
+        compositeStream: '',
+        symbolicTranscript: '',
+        lexicalTranscript: ''
+      },
+      waveDna: null,
+      latticeBundle: null,
+      txaMarkupText: '',
+      reanimatedUrl: '',
+      lyricsDoc: null,
+      externalTranscript: '',
+      lexiconWords: [],
+      lexiconIndex: []
+    };
+
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function round(v, d = 5) {
+      if (!Number.isFinite(v)) return 0;
+      const p = 10 ** d;
+      return Math.round(v * p) / p;
+    }
+
+    function deepClone(v) {
+      return JSON.parse(JSON.stringify(v));
+    }
+
+    function log(msg) {
+      const now = new Date();
+      const ts = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+      const line = `${ts} ${String(msg).toUpperCase()}`;
+      st.sessionLog.unshift(line);
+      if (st.sessionLog.length > 40) st.sessionLog = st.sessionLog.slice(0, 40);
+      ui.eventLog.textContent = st.sessionLog.slice(0, 18).join('\n');
+    }
+
+    function setStatus(msg, isWarn = false) {
+      ui.status.textContent = msg.toUpperCase();
+      ui.status.style.color = isWarn ? 'var(--warn)' : 'var(--accent-cyan)';
+      log(msg);
+    }
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      const mm = Math.floor(s / 60);
+      const ss = Math.floor(s % 60);
+      const cc = Math.floor((s - Math.floor(s)) * 100);
+      return `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}.${String(cc).padStart(2, '0')}`;
+    }
+
+    function mean(arr) {
+      if (!arr.length) return 0;
+      let acc = 0;
+      for (let i = 0; i < arr.length; i++) acc += arr[i];
+      return acc / arr.length;
+    }
+
+    function stddev(arr, mu = mean(arr)) {
+      if (!arr.length) return 0;
+      let acc = 0;
+      for (let i = 0; i < arr.length; i++) {
+        const d = arr[i] - mu;
+        acc += d * d;
+      }
+      return Math.sqrt(acc / arr.length);
+    }
+
+    function quantile(arr, q) {
+      if (!arr.length) return 0;
+      const s = [...arr].sort((a, b) => a - b);
+      const pos = clamp(q, 0, 1) * (s.length - 1);
+      const lo = Math.floor(pos);
+      const hi = Math.min(s.length - 1, lo + 1);
+      const t = pos - lo;
+      return lerp(s[lo], s[hi], t);
+    }
+
+    function tokenizeWords(text) {
+      if (!text) return [];
+      const out = String(text).toUpperCase().match(/[A-Z']+/g);
+      return out ? out.filter(w => w.length > 1) : [];
+    }
+
+    function levenshtein(a, b) {
+      const x = String(a || '');
+      const y = String(b || '');
+      const n = x.length;
+      const m = y.length;
+      if (!n) return m;
+      if (!m) return n;
+      let prev = new Array(m + 1).fill(0);
+      let curr = new Array(m + 1).fill(0);
+      for (let j = 0; j <= m; j++) prev[j] = j;
+      for (let i = 1; i <= n; i++) {
+        curr[0] = i;
+        for (let j = 1; j <= m; j++) {
+          const cost = x[i - 1] === y[j - 1] ? 0 : 1;
+          curr[j] = Math.min(
+            prev[j] + 1,
+            curr[j - 1] + 1,
+            prev[j - 1] + cost
+          );
+        }
+        const tmp = prev;
+        prev = curr;
+        curr = tmp;
+      }
+      return prev[m];
+    }
+
+    function encodeWav16(samples, sampleRate = 16000) {
+      const n = samples?.length || 0;
+      const bytes = 44 + n * 2;
+      const out = new ArrayBuffer(bytes);
+      const dv = new DataView(out);
+      const wr = (off, str) => {
+        for (let i = 0; i < str.length; i++) dv.setUint8(off + i, str.charCodeAt(i));
+      };
+      wr(0, 'RIFF');
+      dv.setUint32(4, 36 + n * 2, true);
+      wr(8, 'WAVE');
+      wr(12, 'fmt ');
+      dv.setUint32(16, 16, true);
+      dv.setUint16(20, 1, true);
+      dv.setUint16(22, 1, true);
+      dv.setUint32(24, sampleRate, true);
+      dv.setUint32(28, sampleRate * 2, true);
+      dv.setUint16(32, 2, true);
+      dv.setUint16(34, 16, true);
+      wr(36, 'data');
+      dv.setUint32(40, n * 2, true);
+      let o = 44;
+      for (let i = 0; i < n; i++, o += 2) {
+        const s = clamp(samples[i] || 0, -1, 1);
+        dv.setInt16(o, s < 0 ? Math.round(s * 32768) : Math.round(s * 32767), true);
+      }
+      return new Blob([out], { type: 'audio/wav' });
+    }
+
+    function hammingWindow(n) {
+      const win = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        win[i] = 0.54 - 0.46 * Math.cos((2 * Math.PI * i) / (n - 1));
+      }
+      return win;
+    }
+
+    function fftRadix2(re, im) {
+      const n = re.length;
+      let j = 0;
+      for (let i = 0; i < n; i++) {
+        if (i < j) {
+          const tr = re[i]; const ti = im[i];
+          re[i] = re[j]; im[i] = im[j];
+          re[j] = tr; im[j] = ti;
+        }
+        let m = n >> 1;
+        while (m >= 1 && j >= m) { j -= m; m >>= 1; }
+        j += m;
+      }
+
+      for (let size = 2; size <= n; size <<= 1) {
+        const half = size >> 1;
+        const step = -2 * Math.PI / size;
+        for (let i = 0; i < n; i += size) {
+          for (let k = 0; k < half; k++) {
+            const a = i + k;
+            const b = a + half;
+            const ang = step * k;
+            const wr = Math.cos(ang);
+            const wi = Math.sin(ang);
+            const br = wr * re[b] - wi * im[b];
+            const bi = wr * im[b] + wi * re[b];
+            const ar = re[a];
+            const ai = im[a];
+            re[a] = ar + br;
+            im[a] = ai + bi;
+            re[b] = ar - br;
+            im[b] = ai - bi;
+          }
+        }
+      }
+    }
+
+    async function fetchJson(path) {
+      const res = await fetch(path, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`FETCH_FAIL ${path}`);
+      return res.json();
+    }
+
+    function ensureAudioContext() {
+      if (!st.audioContext) {
+        st.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      return st.audioContext;
+    }
+
+    async function decodeTrackToMono(path) {
+      const ctx = ensureAudioContext();
+      if (ctx.state === 'suspended') {
+        await ctx.resume();
+      }
+      const res = await fetch(path);
+      if (!res.ok) throw new Error(`WAV_FETCH_FAIL ${path}`);
+      const arr = await res.arrayBuffer();
+      const buffer = await ctx.decodeAudioData(arr.slice(0));
+      const len = buffer.length;
+      const chs = buffer.numberOfChannels;
+      const mono = new Float32Array(len);
+      for (let c = 0; c < chs; c++) {
+        const data = buffer.getChannelData(c);
+        for (let i = 0; i < len; i++) {
+          mono[i] += data[i] / chs;
+        }
+      }
+      return {
+        mono,
+        sampleRate: buffer.sampleRate,
+        duration: buffer.duration
+      };
+    }
+
+    function resampleLinear(input, srcRate, dstRate) {
+      if (srcRate === dstRate) return input;
+      const outLen = Math.max(1, Math.floor(input.length * dstRate / srcRate));
+      const out = new Float32Array(outLen);
+      for (let i = 0; i < outLen; i++) {
+        const srcPos = (i * srcRate) / dstRate;
+        const lo = Math.floor(srcPos);
+        const hi = Math.min(input.length - 1, lo + 1);
+        const t = srcPos - lo;
+        out[i] = input[lo] * (1 - t) + input[hi] * t;
+      }
+      return out;
+    }
+
+    async function computeFrameFeatures(samples, sr) {
+      const frameSize = Math.round((FRAME_MS / 1000) * sr);
+      const hopSize = Math.round((HOP_MS / 1000) * sr);
+      const win = hammingWindow(frameSize);
+      const re = new Float32Array(FFT_SIZE);
+      const im = new Float32Array(FFT_SIZE);
+      let prevMag = new Float32Array(FFT_SIZE / 2);
+      const frames = [];
+      const nyquist = sr / 2;
+      const hzPerBin = nyquist / (FFT_SIZE / 2);
+
+      for (let start = 0, idx = 0; start + frameSize <= samples.length; start += hopSize, idx++) {
+        let rmsAcc = 0;
+        let zc = 0;
+        let prev = samples[start];
+        for (let i = 0; i < frameSize; i++) {
+          const s = samples[start + i];
+          rmsAcc += s * s;
+          if ((s >= 0 && prev < 0) || (s < 0 && prev >= 0)) zc++;
+          prev = s;
+          re[i] = s * win[i];
+          im[i] = 0;
+        }
+        for (let i = frameSize; i < FFT_SIZE; i++) {
+          re[i] = 0;
+          im[i] = 0;
+        }
+
+        fftRadix2(re, im);
+
+        let magSum = 0;
+        let magLogSum = 0;
+        let centroidNum = 0;
+        let flux = 0;
+        let low = 0;
+        let mid = 0;
+        let high = 0;
+        const mag = new Float32Array(FFT_SIZE / 2);
+
+        for (let b = 1; b < FFT_SIZE / 2; b++) {
+          const m = Math.hypot(re[b], im[b]) + 1e-12;
+          mag[b] = m;
+          magSum += m;
+          magLogSum += Math.log(m);
+          const hz = b * hzPerBin;
+          centroidNum += hz * m;
+          const d = m - prevMag[b];
+          flux += d > 0 ? d : 0;
+          if (hz < 500) low += m;
+          else if (hz < 2000) mid += m;
+          else if (hz < 7000) high += m;
+        }
+
+        const centroid = magSum > 0 ? centroidNum / magSum : 0;
+        const flatness = magSum > 0
+          ? Math.exp(magLogSum / (FFT_SIZE / 2 - 1)) / (magSum / (FFT_SIZE / 2 - 1))
+          : 0;
+        const rms = Math.sqrt(rmsAcc / frameSize);
+        const zcr = zc / frameSize;
+        const totalBand = low + mid + high + 1e-9;
+        const specBins = 32;
+        const spec32 = new Array(specBins).fill(0);
+        for (let b = 1; b < FFT_SIZE / 2; b++) {
+          const idxSpec = Math.min(specBins - 1, Math.floor((b / (FFT_SIZE / 2)) * specBins));
+          spec32[idxSpec] += mag[b];
+        }
+        const specSum = spec32.reduce((acc, v) => acc + v, 0) || 1e-9;
+        for (let k = 0; k < spec32.length; k++) {
+          spec32[k] = spec32[k] / specSum;
+        }
+
+        const peakCandidates = [];
+        for (let b = 2; b < (FFT_SIZE / 2) - 2; b++) {
+          const m = mag[b];
+          if (m > mag[b - 1] && m >= mag[b + 1]) {
+            peakCandidates.push({ hz: b * hzPerBin, amp: m });
+          }
+        }
+        peakCandidates.sort((a, b) => b.amp - a.amp);
+        const topPeaks = peakCandidates.slice(0, 6).map(p => ({
+          hz: round(p.hz, 2),
+          amp: round(p.amp / (magSum + 1e-9), 6)
+        }));
+
+        frames.push({
+          idx,
+          start_s: start / sr,
+          end_s: (start + frameSize) / sr,
+          rms,
+          zcr,
+          centroid,
+          flatness,
+          flux,
+          low_ratio: low / totalBand,
+          mid_ratio: mid / totalBand,
+          high_ratio: high / totalBand,
+          spec32,
+          top_peaks: topPeaks
+        });
+
+        prevMag = mag;
+        if (idx % 360 === 0) {
+          await new Promise(resolve => setTimeout(resolve, 0));
+        }
+      }
+      return frames;
+    }
+
+    function splitByOnsets(segment, frames, fluxThresh, minSplitFrames) {
+      const out = [];
+      const splitPoints = [];
+      let last = segment.startIdx;
+      for (let i = segment.startIdx + minSplitFrames; i <= segment.endIdx - minSplitFrames; i++) {
+        if (frames[i].flux > fluxThresh) {
+          if (i - last >= minSplitFrames) {
+            splitPoints.push(i);
+            last = i;
+          }
+        }
+      }
+      if (!splitPoints.length) return [segment];
+      let s = segment.startIdx;
+      splitPoints.forEach(point => {
+        out.push({ startIdx: s, endIdx: point - 1, voiced: segment.voiced });
+        s = point;
+      });
+      out.push({ startIdx: s, endIdx: segment.endIdx, voiced: segment.voiced });
+      return out.filter(seg => seg.endIdx >= seg.startIdx);
+    }
+
+    function computeAdaptiveThresholds(frames, rmsBias, fluxBias) {
+      if (!frames.length) {
+        return { rms_noise: 0, rms_threshold: 0, flux_threshold: 0 };
+      }
+      const rmsVals = frames.map(f => f.rms);
+      const fluxVals = frames.map(f => f.flux);
+      const rmsNoise = quantile(rmsVals, 0.2);
+      const rmsUpper = quantile(rmsVals, 0.8);
+      const baseRmsThresh = rmsNoise + (rmsUpper - rmsNoise) * 0.2;
+      const rmsThresh = clamp(baseRmsThresh * (1 + rmsBias), 1e-6, 1);
+
+      const fluxMu = mean(fluxVals);
+      const fluxSigma = stddev(fluxVals, fluxMu);
+      const baseFluxThresh = fluxMu + fluxSigma * 0.75;
+      const fluxThresh = Math.max(1e-6, baseFluxThresh * (1 + fluxBias));
+
+      return {
+        rms_noise: rmsNoise,
+        rms_threshold: rmsThresh,
+        flux_threshold: fluxThresh
+      };
+    }
+
+    function buildSegmentsRule(frames, thresholds) {
+      if (!frames.length) return [];
+      const minFrames = Math.max(2, Math.round(0.04 / (HOP_MS / 1000)));
+      const raw = [];
+      let start = 0;
+      let voiced = frames[0].rms >= thresholds.rms_threshold;
+      for (let i = 1; i < frames.length; i++) {
+        const v = frames[i].rms >= thresholds.rms_threshold;
+        if (v !== voiced) {
+          raw.push({ startIdx: start, endIdx: i - 1, voiced });
+          start = i;
+          voiced = v;
+        }
+      }
+      raw.push({ startIdx: start, endIdx: frames.length - 1, voiced });
+
+      const split = [];
+      raw.forEach(seg => {
+        if (seg.voiced && (seg.endIdx - seg.startIdx + 1) > minFrames * 2) {
+          split.push(...splitByOnsets(seg, frames, thresholds.flux_threshold, minFrames));
+        } else {
+          split.push(seg);
+        }
+      });
+
+      const merged = [];
+      split.forEach(seg => {
+        const dur = seg.endIdx - seg.startIdx + 1;
+        if (dur < minFrames && merged.length && merged[merged.length - 1].voiced === seg.voiced) {
+          merged[merged.length - 1].endIdx = seg.endIdx;
+        } else {
+          merged.push({ ...seg });
+        }
+      });
+      return merged;
+    }
+
+    function buildFeatureRows(frames) {
+      if (!frames.length) return { rows: [], fluxNorm: 1 };
+      const flux95 = Math.max(1e-6, quantile(frames.map(f => f.flux), 0.95));
+      const rows = frames.map(f => [
+        clamp(f.rms * 12, 0, 2),
+        clamp(f.zcr * 8, 0, 2),
+        clamp(f.centroid / 4200, 0, 2),
+        clamp(f.flatness * 2, 0, 2),
+        clamp(f.flux / flux95, 0, 3),
+        clamp(f.low_ratio * 2, 0, 2),
+        clamp(f.mid_ratio * 2, 0, 2),
+        clamp(f.high_ratio * 2, 0, 2)
+      ]);
+      return { rows, fluxNorm: flux95 };
+    }
+
+    function normalizeRows(rows) {
+      if (!rows.length) return { normalized: [], means: [], stds: [] };
+      const dims = rows[0].length;
+      const means = new Array(dims).fill(0);
+      const stds = new Array(dims).fill(0);
+
+      for (let d = 0; d < dims; d++) {
+        means[d] = mean(rows.map(r => r[d]));
+        stds[d] = Math.max(1e-6, stddev(rows.map(r => r[d]), means[d]));
+      }
+      const normalized = rows.map(r => r.map((v, d) => (v - means[d]) / stds[d]));
+      return { normalized, means, stds };
+    }
+
+    function rowDistanceSq(a, b) {
+      let acc = 0;
+      for (let i = 0; i < a.length; i++) {
+        const d = a[i] - b[i];
+        acc += d * d;
+      }
+      return acc;
+    }
+
+    function kmeansCluster(rows, k = 8, iterations = 20) {
+      if (!rows.length) return { assignments: [], centers: [] };
+      const dims = rows[0].length;
+      const centers = [];
+      for (let i = 0; i < k; i++) {
+        const idx = Math.floor((i / Math.max(1, k - 1)) * (rows.length - 1));
+        centers.push(rows[idx].slice());
+      }
+      const assignments = new Array(rows.length).fill(0);
+
+      for (let iter = 0; iter < iterations; iter++) {
+        for (let i = 0; i < rows.length; i++) {
+          let best = 0;
+          let bestDist = Infinity;
+          for (let c = 0; c < centers.length; c++) {
+            const dist = rowDistanceSq(rows[i], centers[c]);
+            if (dist < bestDist) {
+              bestDist = dist;
+              best = c;
+            }
+          }
+          assignments[i] = best;
+        }
+        const sums = new Array(k).fill(null).map(() => new Array(dims).fill(0));
+        const counts = new Array(k).fill(0);
+        for (let i = 0; i < rows.length; i++) {
+          const a = assignments[i];
+          counts[a]++;
+          for (let d = 0; d < dims; d++) {
+            sums[a][d] += rows[i][d];
+          }
+        }
+        for (let c = 0; c < k; c++) {
+          if (!counts[c]) continue;
+          for (let d = 0; d < dims; d++) {
+            centers[c][d] = sums[c][d] / counts[c];
+          }
+        }
+      }
+      return { assignments, centers };
+    }
+
+    function smoothAssignmentsViterbi(rows, centers, rawAssignments, changePenalty = 0.26) {
+      if (!rows.length || !centers.length) return rawAssignments.slice();
+      const n = rows.length;
+      const k = centers.length;
+      const dp = new Array(n).fill(null).map(() => new Array(k).fill(Infinity));
+      const bp = new Array(n).fill(null).map(() => new Array(k).fill(0));
+
+      for (let c = 0; c < k; c++) {
+        const bias = rawAssignments[0] === c ? 0 : 0.08;
+        dp[0][c] = rowDistanceSq(rows[0], centers[c]) + bias;
+      }
+
+      for (let i = 1; i < n; i++) {
+        for (let c = 0; c < k; c++) {
+          const emit = rowDistanceSq(rows[i], centers[c]) + (rawAssignments[i] === c ? 0 : 0.06);
+          let best = Infinity;
+          let bestPrev = 0;
+          for (let p = 0; p < k; p++) {
+            const trans = p === c ? 0 : changePenalty;
+            const cost = dp[i - 1][p] + trans + emit;
+            if (cost < best) {
+              best = cost;
+              bestPrev = p;
+            }
+          }
+          dp[i][c] = best;
+          bp[i][c] = bestPrev;
+        }
+      }
+
+      let last = 0;
+      let bestLast = Infinity;
+      for (let c = 0; c < k; c++) {
+        if (dp[n - 1][c] < bestLast) {
+          bestLast = dp[n - 1][c];
+          last = c;
+        }
+      }
+
+      const out = new Array(n).fill(0);
+      out[n - 1] = last;
+      for (let i = n - 1; i > 0; i--) {
+        out[i - 1] = bp[i][out[i]];
+      }
+      return out;
+    }
+
+    function classifyFromAverage(avg, dur, thresholds) {
+      let label = 'MIX';
+      let confidence = 0.55;
+      if (avg.rms < thresholds.rms_threshold * 0.66) {
+        label = 'SIL';
+        confidence = clamp(1 - (avg.rms / Math.max(1e-6, thresholds.rms_threshold)), 0.6, 0.98);
+      } else if (dur < 0.085 && avg.flux > thresholds.flux_threshold * 0.92 && avg.high_ratio > 0.28) {
+        label = 'STOP';
+        confidence = clamp(0.62 + (0.11 - dur) * 2 + (avg.high_ratio - 0.28), 0.6, 0.95);
+      } else if (avg.high_ratio > 0.38 && avg.flatness > 0.42 && avg.zcr > 0.12) {
+        label = 'FRIC';
+        confidence = clamp(0.62 + (avg.high_ratio - 0.38) + (avg.flatness - 0.42), 0.6, 0.96);
+      } else if (avg.low_ratio > 0.44 && avg.centroid < 900 && avg.zcr < 0.1) {
+        label = 'VOW_BACK';
+        confidence = clamp(0.64 + (avg.low_ratio - 0.44) + (900 - avg.centroid) / 3000, 0.62, 0.96);
+      } else if (avg.mid_ratio > 0.44 && avg.centroid < 1800) {
+        label = 'VOW_MID';
+        confidence = clamp(0.61 + (avg.mid_ratio - 0.44) + (1800 - avg.centroid) / 4600, 0.6, 0.94);
+      } else if (avg.centroid >= 1800 && avg.flatness < 0.42) {
+        label = 'VOW_FRONT';
+        confidence = clamp(0.6 + (avg.centroid - 1800) / 4200 + (0.42 - avg.flatness), 0.58, 0.93);
+      } else if (avg.zcr < 0.085 && avg.flatness < 0.32) {
+        label = 'SONORANT';
+        confidence = clamp(0.58 + (0.085 - avg.zcr) * 3 + (0.32 - avg.flatness), 0.56, 0.9);
+      }
+      const lib = CLASS_LIBRARY[label] || CLASS_LIBRARY.MIX;
+      return {
+        class: label,
+        arpa_hint: lib.arpa,
+        confidence,
+        shape: deepClone(lib.shape)
+      };
+    }
+
+    function buildSegmentsKMeans(frames, thresholds, k = 8) {
+      if (!frames.length) return [];
+      const { rows } = buildFeatureRows(frames);
+      const { normalized } = normalizeRows(rows);
+      const km = kmeansCluster(normalized, k, 16);
+      const smooth = smoothAssignmentsViterbi(normalized, km.centers, km.assignments, 0.28);
+
+      const assignments = smooth.map((id, idx) => (frames[idx].rms < thresholds.rms_threshold * 0.72 ? -1 : id));
+      const groups = [];
+      let start = 0;
+      let active = assignments[0];
+      for (let i = 1; i < assignments.length; i++) {
+        if (assignments[i] !== active) {
+          groups.push({ startIdx: start, endIdx: i - 1, cluster: active });
+          start = i;
+          active = assignments[i];
+        }
+      }
+      groups.push({ startIdx: start, endIdx: assignments.length - 1, cluster: active });
+
+      const minFrames = Math.max(2, Math.round(0.035 / (HOP_MS / 1000)));
+      const merged = [];
+      groups.forEach(seg => {
+        const durFrames = seg.endIdx - seg.startIdx + 1;
+        if (durFrames < minFrames && merged.length) {
+          merged[merged.length - 1].endIdx = seg.endIdx;
+        } else {
+          merged.push({ ...seg });
+        }
+      });
+
+      return merged.map(seg => {
+        const block = frames.slice(seg.startIdx, seg.endIdx + 1);
+        const avg = {
+          rms: mean(block.map(f => f.rms)),
+          zcr: mean(block.map(f => f.zcr)),
+          centroid: mean(block.map(f => f.centroid)),
+          flatness: mean(block.map(f => f.flatness)),
+          flux: mean(block.map(f => f.flux)),
+          low_ratio: mean(block.map(f => f.low_ratio)),
+          mid_ratio: mean(block.map(f => f.mid_ratio)),
+          high_ratio: mean(block.map(f => f.high_ratio))
+        };
+        const start_s = frames[seg.startIdx]?.start_s || 0;
+        const end_s = frames[seg.endIdx]?.end_s || start_s;
+        const dur = Math.max(0.001, end_s - start_s);
+        const info = seg.cluster < 0
+          ? { class: 'SIL', arpa_hint: CLASS_LIBRARY.SIL.arpa, confidence: 0.86, shape: deepClone(CLASS_LIBRARY.SIL.shape) }
+          : classifyFromAverage(avg, dur, thresholds);
+        return {
+          start_s: round(start_s, 4),
+          end_s: round(end_s, 4),
+          dur_s: round(dur, 4),
+          class: info.class,
+          arpa_hint: info.arpa_hint,
+          confidence: round(info.confidence, 4),
+          shape: {
+            voiceGain: round(info.shape.voiceGain, 4),
+            noiseGain: round(info.shape.noiseGain, 4),
+            consonantTightness: round(info.shape.consonantTightness, 4),
+            vowelFlow: round(info.shape.vowelFlow, 4),
+            releaseScale: round(info.shape.releaseScale, 4),
+            vibratoBoost: round(info.shape.vibratoBoost, 5)
+          },
+          features: {
+            rms: round(avg.rms, 6),
+            zcr: round(avg.zcr, 6),
+            centroid: round(avg.centroid, 3),
+            flatness: round(avg.flatness, 6),
+            flux: round(avg.flux, 6),
+            low_ratio: round(avg.low_ratio, 6),
+            mid_ratio: round(avg.mid_ratio, 6),
+            high_ratio: round(avg.high_ratio, 6)
+          },
+          cluster: seg.cluster,
+          originalIndex: null
+        };
+      });
+    }
+
+    function classifySegment(seg, frames, thresholds) {
+      const f = frames.slice(seg.startIdx, seg.endIdx + 1);
+      const start_s = frames[seg.startIdx]?.start_s ?? 0;
+      const end_s = frames[seg.endIdx]?.end_s ?? start_s;
+      const dur = Math.max(0.001, end_s - start_s);
+      const avg = {
+        rms: mean(f.map(x => x.rms)),
+        zcr: mean(f.map(x => x.zcr)),
+        centroid: mean(f.map(x => x.centroid)),
+        flatness: mean(f.map(x => x.flatness)),
+        flux: mean(f.map(x => x.flux)),
+        low_ratio: mean(f.map(x => x.low_ratio)),
+        mid_ratio: mean(f.map(x => x.mid_ratio)),
+        high_ratio: mean(f.map(x => x.high_ratio))
+      };
+
+      const info = (!seg.voiced || avg.rms < thresholds.rms_threshold * 0.68)
+        ? { class: 'SIL', arpa_hint: CLASS_LIBRARY.SIL.arpa, confidence: 0.86, shape: deepClone(CLASS_LIBRARY.SIL.shape) }
+        : classifyFromAverage(avg, dur, thresholds);
+
+      return {
+        class: info.class,
+        arpa_hint: info.arpa_hint,
+        confidence: info.confidence,
+        shape: deepClone(info.shape),
+        features: avg
+      };
+    }
+
+    function buildSegmentsFromRule(frames, thresholds) {
+      const split = buildSegmentsRule(frames, thresholds);
+      return split.map(seg => {
+        const info = classifySegment(seg, frames, thresholds);
+        const start_s = frames[seg.startIdx]?.start_s ?? 0;
+        const end_s = frames[seg.endIdx]?.end_s ?? start_s;
+        return {
+          start_s: round(start_s, 4),
+          end_s: round(end_s, 4),
+          dur_s: round(Math.max(0, end_s - start_s), 4),
+          class: info.class,
+          arpa_hint: info.arpa_hint,
+          confidence: round(info.confidence, 4),
+          shape: {
+            voiceGain: round(info.shape.voiceGain, 4),
+            noiseGain: round(info.shape.noiseGain, 4),
+            consonantTightness: round(info.shape.consonantTightness, 4),
+            vowelFlow: round(info.shape.vowelFlow, 4),
+            releaseScale: round(info.shape.releaseScale, 4),
+            vibratoBoost: round(info.shape.vibratoBoost, 5)
+          },
+          features: {
+            rms: round(info.features.rms, 6),
+            zcr: round(info.features.zcr, 6),
+            centroid: round(info.features.centroid, 3),
+            flatness: round(info.features.flatness, 6),
+            flux: round(info.features.flux, 6),
+            low_ratio: round(info.features.low_ratio, 6),
+            mid_ratio: round(info.features.mid_ratio, 6),
+            high_ratio: round(info.features.high_ratio, 6)
+          },
+          cluster: null,
+          originalIndex: null
+        };
+      });
+    }
+
+    function buildSegmentsFromClassFrames(frameClasses, frames) {
+      if (!frames.length || !frameClasses.length) return [];
+      const out = [];
+      let start = 0;
+      let cls = frameClasses[0] || 'MIX';
+      for (let i = 1; i < frameClasses.length; i++) {
+        const c = frameClasses[i] || 'MIX';
+        if (c !== cls) {
+          out.push({ startIdx: start, endIdx: i - 1, class: cls });
+          start = i;
+          cls = c;
+        }
+      }
+      out.push({ startIdx: start, endIdx: frameClasses.length - 1, class: cls });
+
+      const minFrames = Math.max(2, Math.round(0.03 / (HOP_MS / 1000)));
+      const merged = [];
+      for (let i = 0; i < out.length; i++) {
+        const seg = out[i];
+        const framesLen = seg.endIdx - seg.startIdx + 1;
+        if (framesLen < minFrames && merged.length) {
+          merged[merged.length - 1].endIdx = seg.endIdx;
+        } else {
+          merged.push({ ...seg });
+        }
+      }
+
+      return merged.map(seg => {
+        const block = frames.slice(seg.startIdx, seg.endIdx + 1);
+        const avg = {
+          rms: mean(block.map(f => f.rms)),
+          zcr: mean(block.map(f => f.zcr)),
+          centroid: mean(block.map(f => f.centroid)),
+          flatness: mean(block.map(f => f.flatness)),
+          flux: mean(block.map(f => f.flux)),
+          low_ratio: mean(block.map(f => f.low_ratio)),
+          mid_ratio: mean(block.map(f => f.mid_ratio)),
+          high_ratio: mean(block.map(f => f.high_ratio))
+        };
+        const start_s = frames[seg.startIdx]?.start_s || 0;
+        const end_s = frames[seg.endIdx]?.end_s || start_s;
+        const dur = Math.max(0.001, end_s - start_s);
+        const fixedClass = seg.class || 'MIX';
+        const lib = CLASS_LIBRARY[fixedClass] || CLASS_LIBRARY.MIX;
+        const confidence = clamp(0.58 + Math.min(0.24, avg.rms * 1.6), 0.55, 0.95);
+        return {
+          start_s: round(start_s, 4),
+          end_s: round(end_s, 4),
+          dur_s: round(dur, 4),
+          class: fixedClass,
+          arpa_hint: lib.arpa,
+          confidence: round(confidence, 4),
+          shape: deepClone(lib.shape),
+          features: {
+            rms: round(avg.rms, 6),
+            zcr: round(avg.zcr, 6),
+            centroid: round(avg.centroid, 3),
+            flatness: round(avg.flatness, 6),
+            flux: round(avg.flux, 6),
+            low_ratio: round(avg.low_ratio, 6),
+            mid_ratio: round(avg.mid_ratio, 6),
+            high_ratio: round(avg.high_ratio, 6)
+          },
+          cluster: null,
+          originalIndex: null
+        };
+      });
+    }
+
+    function buildSegmentsNovelty(frames, thresholds) {
+      if (!frames.length) return [];
+      const n = frames.length;
+      const novelty = new Array(n).fill(0);
+      novelty[0] = frames[0].flux;
+      for (let i = 1; i < n; i++) {
+        const dCent = Math.abs(frames[i].centroid - frames[i - 1].centroid) / 2500;
+        const dFlat = Math.abs(frames[i].flatness - frames[i - 1].flatness) * 2.5;
+        novelty[i] = frames[i].flux + dCent + dFlat;
+      }
+      const mu = mean(novelty);
+      const sigma = stddev(novelty, mu);
+      const noveltyThresh = mu + sigma * 0.78;
+      const minSplitFrames = Math.max(2, Math.round(0.05 / (HOP_MS / 1000)));
+      const bounds = new Set([0, n - 1]);
+      let last = 0;
+      for (let i = 1; i < n - 1; i++) {
+        if (novelty[i] >= noveltyThresh && i - last >= minSplitFrames) {
+          bounds.add(i);
+          last = i;
+        }
+        const isSilenceEdge = (frames[i - 1].rms >= thresholds.rms_threshold) !== (frames[i].rms >= thresholds.rms_threshold);
+        if (isSilenceEdge) {
+          bounds.add(i);
+          last = i;
+        }
+      }
+      const points = Array.from(bounds).sort((a, b) => a - b);
+      const frameClasses = new Array(n).fill('MIX');
+      for (let p = 0; p < points.length - 1; p++) {
+        const s = points[p];
+        const e = Math.max(s, points[p + 1] - 1);
+        const block = frames.slice(s, e + 1);
+        const avg = {
+          rms: mean(block.map(f => f.rms)),
+          zcr: mean(block.map(f => f.zcr)),
+          centroid: mean(block.map(f => f.centroid)),
+          flatness: mean(block.map(f => f.flatness)),
+          flux: mean(block.map(f => f.flux)),
+          low_ratio: mean(block.map(f => f.low_ratio)),
+          mid_ratio: mean(block.map(f => f.mid_ratio)),
+          high_ratio: mean(block.map(f => f.high_ratio))
+        };
+        const dur = Math.max(0.001, (e - s + 1) * (HOP_MS / 1000));
+        const info = (avg.rms < thresholds.rms_threshold * 0.7)
+          ? { class: 'SIL' }
+          : classifyFromAverage(avg, dur, thresholds);
+        for (let i = s; i <= e; i++) {
+          frameClasses[i] = info.class || 'MIX';
+        }
+      }
+      return buildSegmentsFromClassFrames(frameClasses, frames);
+    }
+
+    function mapFramesToClassesFromSegments(segments, frames) {
+      if (!segments.length || !frames.length) return new Array(frames.length).fill('MIX');
+      const out = new Array(frames.length).fill('MIX');
+      let cursor = 0;
+      for (let i = 0; i < frames.length; i++) {
+        const t = frames[i].start_s;
+        while (cursor < segments.length - 1 && t > (segments[cursor].end_s || 0)) cursor++;
+        out[i] = segments[cursor]?.class || 'MIX';
+      }
+      return out;
+    }
+
+    function majorityClass(classes) {
+      const c = {};
+      classes.forEach(x => { c[x] = (c[x] || 0) + 1; });
+      let best = classes[0] || 'MIX';
+      let bestN = -1;
+      Object.keys(c).forEach(k => {
+        if (c[k] > bestN) {
+          best = k;
+          bestN = c[k];
+        }
+      });
+      return best;
+    }
+
+    function buildSegmentsEnsemble(frames, thresholds) {
+      const rule = buildSegmentsFromRule(frames, thresholds);
+      const km = buildSegmentsKMeans(frames, thresholds, 8);
+      const nov = buildSegmentsNovelty(frames, thresholds);
+      const rFrame = mapFramesToClassesFromSegments(rule, frames);
+      const kFrame = mapFramesToClassesFromSegments(km, frames);
+      const nFrame = mapFramesToClassesFromSegments(nov, frames);
+      const fused = new Array(frames.length);
+      for (let i = 0; i < fused.length; i++) {
+        const vote = majorityClass([rFrame[i], kFrame[i], nFrame[i]]);
+        fused[i] = vote;
+      }
+      return buildSegmentsFromClassFrames(fused, frames);
+    }
+
+    async function getAnalysisFrames(force = false) {
+      if (!force && st.analysisFrames && st.monoResampled && st.analysisFrames.length) {
+        return {
+          mono: st.monoResampled,
+          sampleRate: st.analysisFrameRate,
+          frames: st.analysisFrames
+        };
+      }
+      const targetRate = 16000;
+      st.analysisFrameRate = targetRate;
+      st.monoResampled = resampleLinear(st.mono, st.sampleRate, targetRate);
+      st.analysisFrames = await computeFrameFeatures(st.monoResampled, targetRate);
+      return {
+        mono: st.monoResampled,
+        sampleRate: st.analysisFrameRate,
+        frames: st.analysisFrames
+      };
+    }
+
+    function scoreSegmentation(segments, thresholds, durationSec) {
+      if (!segments?.length || !Number.isFinite(durationSec) || durationSec <= 0) {
+        return { score: 0, metrics: null };
+      }
+      const totalDur = Math.max(1e-6, segments.reduce((acc, s) => acc + Math.max(0.0001, s.dur_s || 0), 0));
+      const silDur = segments.reduce((acc, s) => acc + (s.class === 'SIL' ? Math.max(0.0001, s.dur_s || 0) : 0), 0);
+      const silRatio = silDur / totalDur;
+      const voicedRatio = 1 - silRatio;
+      const transitionsPerSec = segments.length / Math.max(0.01, durationSec);
+      const shortRatio = segments.filter(s => (s.dur_s || 0) < 0.035).length / segments.length;
+      const confMean = mean(segments.map(s => Number(s.confidence || 0)));
+      const counts = {};
+      segments.forEach(s => {
+        counts[s.class] = (counts[s.class] || 0) + 1;
+      });
+      const classesUsed = Object.keys(counts).length;
+      const dominant = Math.max(...Object.values(counts)) / segments.length;
+      const durs = segments.map(s => Math.max(0.0001, s.dur_s || 0));
+      const medDur = quantile(durs, 0.5);
+
+      let score = 100;
+      score -= Math.abs(voicedRatio - 0.72) * 78;
+      score -= Math.abs(silRatio - 0.18) * 72;
+      score -= Math.abs(transitionsPerSec - 7.5) * 2.8;
+      score -= shortRatio * 46;
+      score -= Math.max(0, dominant - 0.62) * 90;
+      score -= Math.max(0, 0.03 - medDur) * 380;
+      score += (classesUsed / CLASS_ORDER.length) * 10;
+      score += confMean * 9;
+      score = clamp(score, 0, 100);
+
+      return {
+        score,
+        metrics: {
+          voicedRatio: round(voicedRatio, 4),
+          silRatio: round(silRatio, 4),
+          transitionsPerSec: round(transitionsPerSec, 3),
+          shortRatio: round(shortRatio, 4),
+          confidenceMean: round(confMean, 4),
+          classesUsed,
+          dominantRatio: round(dominant, 4),
+          medianDur: round(medDur, 4)
+        }
+      };
+    }
+
+    function refreshAnalysisScore() {
+      const scored = scoreSegmentation(st.segments, st.thresholds || {}, st.duration || 0);
+      st.analysisScore = scored.score;
+      st.analysisMetrics = scored.metrics;
+    }
+
+    function runAnalysisWithFrames(frames, mode, rmsBias, fluxBias) {
+      const thresholds = computeAdaptiveThresholds(frames, rmsBias, fluxBias);
+      const MODES = ['RULE_HEURISTIC', 'KMEANS_VITERBI', 'NOVELTY_PEAKS', 'ENSEMBLE_FUSION'];
+      const resolvedMode = MODES.includes(mode) ? mode : 'RULE_HEURISTIC';
+      let segments = [];
+      if (resolvedMode === 'KMEANS_VITERBI') {
+        segments = buildSegmentsKMeans(frames, thresholds, 8);
+      } else if (resolvedMode === 'NOVELTY_PEAKS') {
+        segments = buildSegmentsNovelty(frames, thresholds);
+      } else if (resolvedMode === 'ENSEMBLE_FUSION') {
+        segments = buildSegmentsEnsemble(frames, thresholds);
+      } else {
+        segments = buildSegmentsFromRule(frames, thresholds);
+      }
+      const scored = scoreSegmentation(segments, thresholds, st.duration || 0);
+      return {
+        mode: resolvedMode,
+        thresholds,
+        segments,
+        score: scored.score,
+        metrics: scored.metrics
+      };
+    }
+
+    function applyAnalysisResult(result, sourceType = 'WAV_ANALYSIS') {
+      st.analysisMode = result.mode;
+      st.segments = deepClone(result.segments || []);
+      st.thresholds = deepClone(result.thresholds || null);
+      st.analysisScore = Number(result.score || 0);
+      st.analysisMetrics = deepClone(result.metrics || null);
+      st.sourceType = sourceType;
+      st.analysisRevision += 1;
+      reindexSegments();
+      rebuildClassCounts();
+      st.activeSegmentIndex = st.segments.length ? clamp(st.activeSegmentIndex, 0, st.segments.length - 1) : -1;
+      st.selectedSegmentIndex = st.segments.length ? clamp(st.selectedSegmentIndex < 0 ? 0 : st.selectedSegmentIndex, 0, st.segments.length - 1) : -1;
+      buildSymbolDecomposition();
+      buildLatticeBundleFromTranscript();
+      drawAll(true);
+    }
+
+    async function runAnalysis(mode, rmsBias, fluxBias, forceFrames = false) {
+      const { frames } = await getAnalysisFrames(forceFrames);
+      return runAnalysisWithFrames(frames, mode, rmsBias, fluxBias);
+    }
+
+    async function analyzeFromWav() {
+      if (!st.mono || !st.sampleRate) {
+        setStatus('NO WAV LOADED', true);
+        return;
+      }
+      const mode = (ui.algoMode?.value || st.analysisMode || 'RULE_HEURISTIC');
+      const rmsBias = parseFloat(ui.rmsBias.value) || 0;
+      const fluxBias = parseFloat(ui.fluxBias.value) || 0;
+      setStatus(`ANALYZING WAV ${mode}`);
+      const result = await runAnalysis(mode, rmsBias, fluxBias, false);
+      applyAnalysisResult(result, 'WAV_ANALYSIS');
+      setStatus(`ANALYSIS DONE ${st.segments.length} SEG | SCORE ${st.analysisScore.toFixed(1)}`);
+    }
+
+    function biasBin(v, step = 0.03) {
+      return Math.round((Number(v) || 0) / step);
+    }
+
+    function stateKey(mode, rmsBias, fluxBias) {
+      return `${mode}|R${biasBin(rmsBias, 0.03)}|F${biasBin(fluxBias, 0.05)}`;
+    }
+
+    function pickBestAction(row) {
+      let idx = 0;
+      let best = row[0];
+      for (let i = 1; i < row.length; i++) {
+        if (row[i] > best) {
+          best = row[i];
+          idx = i;
+        }
+      }
+      return idx;
+    }
+
+    async function runRlTune() {
+      if (!st.mono || !st.sampleRate) {
+        setStatus('NO WAV LOADED', true);
+        return;
+      }
+      setStatus('RL TUNE RUNNING...');
+      const actions = [
+        { name: 'RMS+', dr: 0.03, df: 0, mode: null },
+        { name: 'RMS-', dr: -0.03, df: 0, mode: null },
+        { name: 'FLUX+', dr: 0, df: 0.05, mode: null },
+        { name: 'FLUX-', dr: 0, df: -0.05, mode: null },
+        { name: 'MODE', dr: 0, df: 0, mode: 'TOGGLE' }
+      ];
+      const MODES = ['RULE_HEURISTIC', 'KMEANS_VITERBI', 'NOVELTY_PEAKS', 'ENSEMBLE_FUSION'];
+      const q = new Map();
+      const alpha = 0.24;
+      const gamma = 0.82;
+      let epsilon = 0.26;
+      const episodes = 22;
+
+      let current = {
+        mode: ui.algoMode.value || st.analysisMode || 'RULE_HEURISTIC',
+        rmsBias: parseFloat(ui.rmsBias.value) || 0,
+        fluxBias: parseFloat(ui.fluxBias.value) || 0
+      };
+      const startResult = await runAnalysis(current.mode, current.rmsBias, current.fluxBias, false);
+      let currentScore = startResult.score;
+      let best = { ...current, result: startResult };
+      let evals = 1;
+
+      for (let ep = 0; ep < episodes; ep++) {
+        const key = stateKey(current.mode, current.rmsBias, current.fluxBias);
+        if (!q.has(key)) q.set(key, new Array(actions.length).fill(0));
+        const row = q.get(key);
+        const actionIdx = (Math.random() < epsilon)
+          ? Math.floor(Math.random() * actions.length)
+          : pickBestAction(row);
+        const action = actions[actionIdx];
+        const modeIdx = Math.max(0, MODES.indexOf(current.mode));
+        const next = {
+          mode: action.mode === 'TOGGLE'
+            ? MODES[(modeIdx + 1) % MODES.length]
+            : current.mode,
+          rmsBias: clamp(current.rmsBias + action.dr, -0.45, 0.45),
+          fluxBias: clamp(current.fluxBias + action.df, -0.55, 1.8)
+        };
+        const result = await runAnalysis(next.mode, next.rmsBias, next.fluxBias, false);
+        evals++;
+        const reward = result.score - currentScore;
+        const nextKey = stateKey(next.mode, next.rmsBias, next.fluxBias);
+        if (!q.has(nextKey)) q.set(nextKey, new Array(actions.length).fill(0));
+        const maxNext = Math.max(...q.get(nextKey));
+        row[actionIdx] = row[actionIdx] + alpha * ((reward + gamma * maxNext) - row[actionIdx]);
+
+        current = next;
+        currentScore = result.score;
+        if (result.score > (best.result?.score || 0)) {
+          best = { ...next, result };
+        }
+        epsilon = Math.max(0.06, epsilon * 0.93);
+      }
+
+      ui.algoMode.value = best.mode;
+      ui.rmsBias.value = String(round(best.rmsBias, 2));
+      ui.fluxBias.value = String(round(best.fluxBias, 2));
+      st.rlSummary = `RL BEST:${best.result.score.toFixed(2)} MODE:${best.mode} RMS:${best.rmsBias.toFixed(2)} FLUX:${best.fluxBias.toFixed(2)} EVALS:${evals}`;
+      applyAnalysisResult(best.result, 'WAV_ANALYSIS_RL');
+      setStatus(st.rlSummary);
+    }
+
+    function compactSymbols(symbols) {
+      if (!symbols.length) return '';
+      const out = [symbols[0]];
+      for (let i = 1; i < symbols.length; i++) {
+        if (symbols[i] !== out[out.length - 1]) out.push(symbols[i]);
+      }
+      return out.join('');
+    }
+
+    function wordToSignature(word) {
+      const w = String(word || '').toUpperCase().replace(/[^A-Z]/g, '');
+      if (!w) return '';
+      const out = [];
+      for (let i = 0; i < w.length; i++) {
+        const ch = w[i];
+        if ('AEIY'.includes(ch)) out.push('I');
+        else if ('OUWQ'.includes(ch)) out.push('U');
+        else if ('FVSZXHJ'.includes(ch)) out.push('~');
+        else if ('MNLR'.includes(ch)) out.push('N');
+        else if ('CGKPBTD'.includes(ch)) out.push('!');
+        else out.push('A');
+      }
+      return compactSymbols(out);
+    }
+
+    function bestLexicalMatch(signature, lexiconIndex) {
+      if (!signature || !lexiconIndex.length) return null;
+      let best = null;
+      let bestDist = Infinity;
+      for (let i = 0; i < lexiconIndex.length; i++) {
+        const candidate = lexiconIndex[i];
+        const dist = levenshtein(signature, candidate.signature);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = candidate;
+          if (dist === 0) break;
+        }
+      }
+      return best ? { ...best, distance: bestDist } : null;
+    }
+
+    function buildLexicalTranscriptFromSegments(segments) {
+      if (!segments.length) return '';
+      const index = st.lexiconIndex?.length ? st.lexiconIndex : DEFAULT_LEXICON.map(word => ({ word, signature: wordToSignature(word) }));
+      const chunks = [];
+      let current = [];
+
+      for (let i = 0; i < segments.length; i++) {
+        const seg = segments[i];
+        const silenceBoundary = seg.class === 'SIL' && (seg.dur_s || 0) >= 0.11;
+        if (silenceBoundary) {
+          if (current.length) {
+            chunks.push(current);
+            current = [];
+          }
+          continue;
+        }
+        if (seg.class !== 'SIL') current.push(seg);
+      }
+      if (current.length) chunks.push(current);
+
+      const words = chunks.map(chunk => {
+        const sigSeq = compactSymbols(chunk.map(seg => {
+          if (seg.class === 'FRIC') return '~';
+          if (seg.class === 'STOP') return '!';
+          if (seg.class === 'SONORANT') return 'N';
+          if (seg.class === 'VOW_FRONT') return 'I';
+          if (seg.class === 'VOW_BACK') return 'U';
+          if (seg.class === 'VOW_MID') return 'A';
+          return 'A';
+        }));
+        const match = bestLexicalMatch(sigSeq, index);
+        if (!match) return `[${sigSeq || '?'}]`;
+        const maxDist = Math.max(1, Math.floor(match.signature.length * 0.55));
+        return match.distance <= maxDist ? match.word.toLowerCase() : `[${sigSeq}]`;
+      });
+      return words.join(' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function buildSymbolDecomposition() {
+      if (!st.segments.length) {
+        st.decomposition = {
+          classStream: '',
+          arpaStream: '',
+          prosodyStream: '',
+          compositeStream: '',
+          symbolicTranscript: '',
+          lexicalTranscript: ''
+        };
+        return;
+      }
+      const classSymbols = [];
+      const arpaTokens = [];
+      const prosodyTokens = [];
+      const compositeTokens = [];
+      const transcriptTokens = [];
+      let tokenRun = [];
+
+      for (let i = 0; i < st.segments.length; i++) {
+        const seg = st.segments[i];
+        const cls = seg.class || 'MIX';
+        const cs = CLASS_SYMBOL[cls] || '*';
+        const dur = Number(seg.dur_s || 0);
+        const rms = Number(seg.features?.rms || 0);
+        const durSym = dur < 0.05 ? '1' : dur < 0.12 ? '2' : dur < 0.24 ? '3' : '4';
+        const engSym = rms < 0.025 ? 'l' : rms < 0.07 ? 'm' : 'h';
+        classSymbols.push(cs);
+        arpaTokens.push(seg.arpa_hint || 'AX');
+        prosodyTokens.push(`${durSym}${engSym}`);
+        compositeTokens.push(`${cs}${durSym}${engSym}`);
+
+        if (cls === 'SIL') {
+          if (tokenRun.length) {
+            transcriptTokens.push(tokenRun.join('-'));
+            tokenRun = [];
+          }
+          continue;
+        }
+        tokenRun.push(seg.arpa_hint || CLASS_LIBRARY[cls]?.arpa || 'AX');
+      }
+      if (tokenRun.length) transcriptTokens.push(tokenRun.join('-'));
+
+      st.decomposition = {
+        classStream: classSymbols.join(''),
+        arpaStream: arpaTokens.join(' '),
+        prosodyStream: prosodyTokens.join(' '),
+        compositeStream: compositeTokens.join(' '),
+        symbolicTranscript: transcriptTokens.join(' | '),
+        lexicalTranscript: buildLexicalTranscriptFromSegments(st.segments)
+      };
+    }
+
+    function renderDecomposition() {
+      const d = st.decomposition || {};
+      const m = st.analysisMetrics;
+      const summaryParts = [
+        `MODE:${st.analysisMode}`,
+        `SCORE:${Number(st.analysisScore || 0).toFixed(1)}`,
+        `SEGS:${st.segments.length}`,
+        `LEXICON:${st.lexiconWords?.length || 0}`
+      ];
+      if (m) {
+        summaryParts.push(`VOI:${(m.voicedRatio * 100).toFixed(1)}%`);
+        summaryParts.push(`TR/S:${Number(m.transitionsPerSec || 0).toFixed(2)}`);
+      }
+      if (st.rlSummary) {
+        summaryParts.push(`RL:${st.rlSummary.replace(/^RL\s*/i, '')}`);
+      }
+      ui.decompSummary.textContent = summaryParts.join(' | ');
+      ui.symbolStream.textContent = [
+        `CLASS: ${d.classStream || '--'}`,
+        `ARPA: ${d.arpaStream || '--'}`,
+        `PROSODY: ${d.prosodyStream || '--'}`,
+        `COMPOSITE: ${d.compositeStream || '--'}`,
+        `SYMBOLIC_TRANSCRIPT: ${d.symbolicTranscript || '--'}`,
+        `LEXICAL_HYPOTHESIS: ${d.lexicalTranscript || '--'}`
+      ].join('\n');
+
+      const asrLines = [
+        `SYMBOLIC: ${d.symbolicTranscript || '--'}`,
+        `LEXICAL: ${d.lexicalTranscript || '--'}`
+      ];
+      if (st.externalTranscript) {
+        asrLines.push(`EXTERNAL: ${st.externalTranscript}`);
+      }
+      ui.asrTranscript.textContent = asrLines.join('\n\n');
+    }
+
+    async function loadLyricsLexiconForTrack(track) {
+      st.lexiconWords = [];
+      st.lexiconIndex = [];
+      st.lyricsDoc = null;
+      if (!track?.track_number) return;
+      const tid = String(track.track_number).padStart(2, '0');
+      try {
+        const master = await fetchJson('./shield-ripples/generated/master_lyrics_world.json');
+        const hit = (master.docs || []).find(doc => String(doc.track_id || '').padStart(2, '0') === tid);
+        if (!hit?.json) return;
+        const doc = await fetchJson(`./shield-ripples/generated/${hit.json}`);
+        st.lyricsDoc = doc;
+        const fields = doc?.lyrics ? Object.values(doc.lyrics) : [];
+        const joined = fields.filter(Boolean).join('\n');
+        const words = tokenizeWords(joined);
+        const uniq = Array.from(new Set(words)).filter(w => w.length >= 2).slice(0, 420);
+        st.lexiconWords = uniq.length ? uniq : DEFAULT_LEXICON;
+      } catch (err) {
+        st.lexiconWords = DEFAULT_LEXICON;
+      }
+      if (!st.lexiconWords.length) st.lexiconWords = DEFAULT_LEXICON;
+      st.lexiconIndex = st.lexiconWords.map(word => ({
+        word,
+        signature: wordToSignature(word)
+      })).filter(x => x.signature);
+    }
+
+    async function runExternalAsr() {
+      if (!st.mono || !st.sampleRate) {
+        setStatus('NO WAV LOADED', true);
+        return;
+      }
+      const endpoint = (ui.asrEndpoint.value || '').trim();
+      if (!endpoint) {
+        st.externalTranscript = 'No external ASR endpoint configured. Set endpoint to enable server transcription.';
+        renderDecomposition();
+        setStatus('ASR ENDPOINT EMPTY', true);
+        return;
+      }
+      setStatus('POSTING TO ASR...');
+      try {
+        const analysisMono = st.monoResampled || resampleLinear(st.mono, st.sampleRate, 16000);
+        const blob = encodeWav16(analysisMono, 16000);
+        const track = getCurrentTrack();
+
+        let res;
+        let attempt = 'POST_MULTIPART';
+        {
+          const form = new FormData();
+          form.append('audio', blob, `track_${String(track?.track_number || 'x').padStart(2, '0')}.wav`);
+          form.append('track_id', String(track?.id || ''));
+          form.append('track_title', String(track?.title || ''));
+          form.append('mode', st.analysisMode);
+          res = await fetch(endpoint, { method: 'POST', body: form });
+        }
+
+        if (res.status === 405) {
+          attempt = 'POST_AUDIO_WAV';
+          res = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'audio/wav',
+              'X-Track-Id': String(track?.id || ''),
+              'X-Track-Title': encodeURIComponent(String(track?.title || '')),
+              'X-Mode': st.analysisMode
+            },
+            body: blob
+          });
+        }
+
+        if (!res.ok) {
+          if (res.status === 405) {
+            st.externalTranscript = `ASR endpoint rejected POST (405). Configure server route to accept POST at ${endpoint}.`;
+            renderDecomposition();
+            setStatus('ASR 405 METHOD NOT ALLOWED', true);
+            return;
+          }
+          throw new Error(`ASR_HTTP_${res.status}_${attempt}`);
+        }
+
+        const ctype = res.headers.get('content-type') || '';
+        let transcript = '';
+        if (ctype.includes('application/json')) {
+          const payload = await res.json();
+          transcript = String(
+            payload.text ||
+            payload.transcript ||
+            payload.result ||
+            payload.output ||
+            ''
+          ).trim();
+          if (!transcript) transcript = JSON.stringify(payload);
+        } else {
+          transcript = String(await res.text()).trim();
+        }
+        st.externalTranscript = transcript || 'ASR returned empty transcript.';
+        buildLatticeBundleFromTranscript();
+        renderDecomposition();
+        setStatus('ASR COMPLETE');
+      } catch (err) {
+        if (err && err.name === 'TypeError') {
+          st.externalTranscript = `ASR network/CORS error at ${endpoint}. Check backend availability and CORS headers.`;
+          renderDecomposition();
+          setStatus('ASR NETWORK/CORS FAIL', true);
+          return;
+        }
+        setStatus(`ASR FAIL ${err.message || err}`, true);
+      }
+    }
+
+    function isVowelPhoneme(p) {
+      return VOWEL_ARPA.has(String(p || '').toUpperCase());
+    }
+
+    function parseWordToPhonemes(word) {
+      const upper = String(word || '').toUpperCase().replace(/[^A-Z']/g, '');
+      if (!upper) return ['AH'];
+      if (WORD_PHONEME_OVERRIDES[upper]) return [...WORD_PHONEME_OVERRIDES[upper]];
+      const out = [];
+      let i = 0;
+      while (i < upper.length) {
+        const rest = upper.slice(i);
+        let matched = false;
+        for (let r = 0; r < DIGRAPH_PHONEME_RULES.length; r++) {
+          const [graph, phones] = DIGRAPH_PHONEME_RULES[r];
+          if (rest.startsWith(graph)) {
+            out.push(...phones);
+            i += graph.length;
+            matched = true;
+            break;
+          }
+        }
+        if (matched) continue;
+
+        const ch = upper[i];
+        const next = upper[i + 1] || '';
+        if (ch === 'C' && /[EIY]/.test(next)) {
+          out.push('S');
+          i++;
+          continue;
+        }
+        if (ch === 'G' && /[EIY]/.test(next)) {
+          out.push('JH');
+          i++;
+          continue;
+        }
+        if (ch === 'Y' && i === upper.length - 1) {
+          out.push('IY');
+          i++;
+          continue;
+        }
+        if (LETTER_PHONEME[ch]) out.push(...LETTER_PHONEME[ch]);
+        i++;
+      }
+      return out.length ? out : ['AH'];
+    }
+
+    function getTranscriptSeed() {
+      const external = String(st.externalTranscript || '').trim();
+      if (external && !/ASR endpoint rejected|No external ASR endpoint|ASR network\/CORS error|ASR returned empty|ASR_HTTP|ASR FAIL/i.test(external)) {
+        return external;
+      }
+      const lexical = String(st.decomposition?.lexicalTranscript || '').trim();
+      if (lexical && !/^\[/.test(lexical)) return lexical;
+      const symbolic = String(st.decomposition?.symbolicTranscript || '').trim();
+      return symbolic || '';
+    }
+
+    function transcriptToWords(text) {
+      const words = tokenizeWords(text);
+      return words.map(w => w.replace(/'/g, '')).filter(Boolean);
+    }
+
+    function buildVoicedChunks(segments) {
+      const chunks = [];
+      let current = null;
+      for (let i = 0; i < segments.length; i++) {
+        const seg = segments[i];
+        if (seg.class === 'SIL') {
+          if (current && (seg.dur_s || 0) >= 0.11) {
+            chunks.push(current);
+            current = null;
+          }
+          continue;
+        }
+        if (!current) {
+          current = { start_s: seg.start_s, end_s: seg.end_s, segments: [seg] };
+        } else {
+          current.end_s = seg.end_s;
+          current.segments.push(seg);
+        }
+      }
+      if (current) chunks.push(current);
+      return chunks;
+    }
+
+    function estimateWordWeight(word, phones) {
+      const vowelCount = (String(word || '').match(/[AEIOUY]/gi) || []).length;
+      const phoneWeight = phones.reduce((acc, p) => acc + (isVowelPhoneme(p) ? 1.7 : 1), 0);
+      return Math.max(1, vowelCount * 0.6 + phoneWeight * 0.7);
+    }
+
+    function profileForPhoneme(phoneme) {
+      const p = PHONEME_PROFILE[String(phoneme || '').toUpperCase()] || PHONEME_PROFILE.AH;
+      const isVowel = isVowelPhoneme(phoneme);
+      return {
+        phoneme: String(phoneme || 'AH').toUpperCase(),
+        f1: p.f1,
+        f2: p.f2,
+        f3: p.f3,
+        noise: p.noise,
+        voiced: p.voiced,
+        isVowel
+      };
+    }
+
+    function findNearestSegmentForTime(t) {
+      if (!st.segments.length) return null;
+      let idx = 0;
+      let best = st.segments[0];
+      let bestDist = Infinity;
+      for (let i = 0; i < st.segments.length; i++) {
+        const seg = st.segments[i];
+        const mid = (seg.start_s + seg.end_s) * 0.5;
+        const d = Math.abs(mid - t);
+        if (d < bestDist) {
+          bestDist = d;
+          best = seg;
+          idx = i;
+        }
+      }
+      return { seg: best, index: idx };
+    }
+
+    function buildLatticeBundleFromTranscript() {
+      const transcript = getTranscriptSeed();
+      const words = transcriptToWords(transcript);
+      const chunks = buildVoicedChunks(st.segments || []);
+      if (!words.length || !chunks.length) {
+        st.latticeBundle = null;
+        st.txaMarkupText = '';
+        renderWaveDnaArtifacts();
+        return null;
+      }
+
+      const chunkWords = new Array(chunks.length).fill(null).map(() => []);
+      for (let i = 0; i < words.length; i++) {
+        const c = Math.min(chunks.length - 1, Math.floor((i / Math.max(1, words.length)) * chunks.length));
+        chunkWords[c].push(words[i]);
+      }
+
+      const events = [];
+      for (let c = 0; c < chunks.length; c++) {
+        const chunk = chunks[c];
+        const cWords = chunkWords[c].length ? chunkWords[c] : ['AH'];
+        const chunkDur = Math.max(0.001, chunk.end_s - chunk.start_s);
+        const wordWeights = cWords.map(w => estimateWordWeight(w, parseWordToPhonemes(w)));
+        const weightSum = wordWeights.reduce((a, b) => a + b, 0) || 1;
+        let cursor = chunk.start_s;
+
+        for (let wi = 0; wi < cWords.length; wi++) {
+          const word = cWords[wi];
+          const phones = parseWordToPhonemes(word);
+          const wDur = chunkDur * (wordWeights[wi] / weightSum);
+          const phoneWeights = phones.map(p => isVowelPhoneme(p) ? 1.7 : 1.0);
+          const pSum = phoneWeights.reduce((a, b) => a + b, 0) || 1;
+          let pCursor = cursor;
+          for (let pi = 0; pi < phones.length; pi++) {
+            const ph = phones[pi];
+            const pDur = Math.max(0.014, wDur * (phoneWeights[pi] / pSum));
+            const start_s = pCursor;
+            const end_s = Math.min(chunk.end_s, pCursor + pDur);
+            const profile = profileForPhoneme(ph);
+            const mid = (start_s + end_s) * 0.5;
+            const nearest = findNearestSegmentForTime(mid);
+            const seg = nearest?.seg || null;
+            const centroid = Number(seg?.features?.centroid || 1200);
+            const basePitch = clamp(82 + centroid / 36, 78, 280);
+            events.push({
+              index: events.length,
+              chunk_index: c,
+              word,
+              phoneme: profile.phoneme,
+              start_s: round(start_s, 4),
+              end_s: round(end_s, 4),
+              dur_s: round(Math.max(0.001, end_s - start_s), 4),
+              is_vowel: profile.isVowel,
+              controls: {
+                f1: round(profile.f1, 2),
+                f2: round(profile.f2, 2),
+                f3: round(profile.f3, 2),
+                pitchHz: round(basePitch + (profile.isVowel ? 9 : -4), 3),
+                voiceGain: round(profile.voiced ? (profile.isVowel ? 1.12 : 0.94) : 0.76, 4),
+                noiseGain: round(profile.noise * (profile.isVowel ? 0.68 : 1.08), 4),
+                consonantTightness: round(profile.isVowel ? 1.0 : 1.25, 4),
+                vowelFlow: round(profile.isVowel ? 1.28 : 0.92, 4)
+              }
+            });
+            pCursor = end_s;
+          }
+          cursor = Math.min(chunk.end_s, cursor + wDur);
+        }
+      }
+
+      const envelopes = [];
+      const envStep = 0.02;
+      events.forEach(evt => {
+        const dur = Math.max(0.001, evt.end_s - evt.start_s);
+        const steps = Math.max(1, Math.ceil(dur / envStep));
+        for (let i = 0; i < steps; i++) {
+          const t = evt.start_s + (dur * i / steps);
+          const glide = i / Math.max(1, steps - 1);
+          envelopes.push({
+            t: round(t, 4),
+            word: evt.word,
+            phoneme: evt.phoneme,
+            f1: round(evt.controls.f1 * (1 - glide * 0.05), 2),
+            f2: round(evt.controls.f2 * (1 + glide * 0.03), 2),
+            f3: round(evt.controls.f3 * (1 + glide * 0.02), 2),
+            pitchHz: round(evt.controls.pitchHz * (1 + (evt.is_vowel ? 0.02 : -0.01) * glide), 3),
+            voiceGain: evt.controls.voiceGain,
+            noiseGain: evt.controls.noiseGain,
+            consonantTightness: evt.controls.consonantTightness,
+            vowelFlow: evt.controls.vowelFlow
+          });
+        }
+      });
+
+      st.latticeBundle = {
+        version: 'txa-lattice-bundle-v1',
+        generated_at: new Date().toISOString(),
+        source: 'txa-shield',
+        track: getCurrentTrack(),
+        transcript,
+        words,
+        chunk_count: chunks.length,
+        event_count: events.length,
+        envelope_count: envelopes.length,
+        envelope_rate_hz: round(1 / envStep, 3),
+        events,
+        envelopes,
+        summary: {
+          avg_event_dur: round(mean(events.map(e => e.dur_s)), 4),
+          vowel_ratio: round(events.filter(e => e.is_vowel).length / Math.max(1, events.length), 4)
+        }
+      };
+      try {
+        localStorage.setItem('txa_lattice_bundle_v1', JSON.stringify(st.latticeBundle));
+      } catch (err) {
+        // ignore storage errors
+      }
+      st.txaMarkupText = buildTxaMarkupText();
+      renderWaveDnaArtifacts();
+      return st.latticeBundle;
+    }
+
+    function aggregateTopFrequencies(frames, key = 'top_peaks', limit = 8) {
+      const map = new Map();
+      for (let i = 0; i < frames.length; i++) {
+        const peaks = frames[i][key] || [];
+        for (let j = 0; j < peaks.length; j++) {
+          const hz = Math.round((peaks[j].hz || 0) / 20) * 20;
+          if (hz <= 0) continue;
+          const w = Number(peaks[j].amp || 0);
+          map.set(hz, (map.get(hz) || 0) + w);
+        }
+      }
+      return Array.from(map.entries())
+        .map(([hz, weight]) => ({ hz, weight: round(weight, 5) }))
+        .sort((a, b) => b.weight - a.weight)
+        .slice(0, limit);
+    }
+
+    function buildWaveDnaModelFromFrames(frames, sampleRate) {
+      if (!frames.length) return null;
+      const classes = mapFramesToClassesFromSegments(st.segments || [], frames);
+      const arpaByClass = {};
+      CLASS_ORDER.forEach(c => {
+        arpaByClass[c] = CLASS_LIBRARY[c]?.arpa || 'AX';
+      });
+
+      const specLen = (frames[0].spec32 || []).length || 32;
+      const specMean = new Array(specLen).fill(0);
+      const specVar = new Array(specLen).fill(0);
+      for (let i = 0; i < frames.length; i++) {
+        const vec = frames[i].spec32 || [];
+        for (let k = 0; k < specLen; k++) specMean[k] += (vec[k] || 0);
+      }
+      for (let k = 0; k < specLen; k++) specMean[k] /= Math.max(1, frames.length);
+      for (let i = 0; i < frames.length; i++) {
+        const vec = frames[i].spec32 || [];
+        for (let k = 0; k < specLen; k++) {
+          const d = (vec[k] || 0) - specMean[k];
+          specVar[k] += d * d;
+        }
+      }
+      for (let k = 0; k < specLen; k++) specVar[k] /= Math.max(1, frames.length);
+
+      const nyquist = sampleRate / 2;
+      const binCenterHz = idx => ((idx + 0.5) / specLen) * nyquist;
+      const deconstructiveGlobal = specVar
+        .map((v, k) => ({ hz: round(binCenterHz(k), 2), score: round(v * (1 - specMean[k]), 6) }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 8);
+
+      const waveFrames = frames.map((f, i) => {
+        const cls = classes[i] || 'MIX';
+        const sortedLow = (f.spec32 || [])
+          .map((v, k) => ({ v, hz: binCenterHz(k) }))
+          .filter(x => x.hz >= 120 && x.hz <= 6400)
+          .sort((a, b) => a.v - b.v)
+          .slice(0, 2)
+          .map(x => round(x.hz, 2));
+        return {
+          i,
+          t: round(f.start_s, 4),
+          dur: round(f.end_s - f.start_s, 4),
+          class: cls,
+          arpa: arpaByClass[cls] || 'AX',
+          rms: round(f.rms, 6),
+          zcr: round(f.zcr, 6),
+          centroid: round(f.centroid, 3),
+          flatness: round(f.flatness, 6),
+          flux: round(f.flux, 6),
+          constructive: (f.top_peaks || []).slice(0, 4).map(p => ({ hz: round(p.hz, 2), amp: round(p.amp, 6) })),
+          deconstructive: sortedLow,
+          spec32: (f.spec32 || []).map(v => round(v, 6))
+        };
+      });
+
+      const harmonicity = mean(waveFrames.map(fr => fr.constructive.reduce((acc, p) => acc + p.amp, 0)));
+      return {
+        version: 'wavedna-v1',
+        generated_at: new Date().toISOString(),
+        sample_rate: sampleRate,
+        frame_ms: FRAME_MS,
+        hop_ms: HOP_MS,
+        duration_s: round(st.duration || (frames[frames.length - 1]?.end_s || 0), 4),
+        frame_count: waveFrames.length,
+        constructive_global: aggregateTopFrequencies(frames, 'top_peaks', 10),
+        deconstructive_global: deconstructiveGlobal,
+        harmonicity_mean: round(harmonicity, 6),
+        frames: waveFrames
+      };
+    }
+
+    async function buildWaveDnaModel() {
+      if (!st.mono || !st.sampleRate) {
+        setStatus('NO WAV LOADED', true);
+        return null;
+      }
+      const { frames, sampleRate } = await getAnalysisFrames(false);
+      st.waveDna = buildWaveDnaModelFromFrames(frames, sampleRate);
+      buildLatticeBundleFromTranscript();
+      renderWaveDnaArtifacts();
+      setStatus(`WAVEDNA READY ${st.waveDna?.frame_count || 0}F`);
+      return st.waveDna;
+    }
+
+    function buildTxaMarkupText(maxFrames = 140, maxEvents = 160) {
+      const track = getCurrentTrack();
+      const wd = st.waveDna;
+      const lb = st.latticeBundle;
+      if (!wd && !lb) return 'NO TXA MARKUP.';
+      const lines = [];
+      lines.push(`<TXA_MARKUP version="1.0" track_id="${track?.id || ''}" track_no="${track?.track_number || ''}">`);
+      if (wd) {
+        lines.push(`  <WAVE_DNA frames="${wd.frame_count}" sr="${wd.sample_rate}" frame_ms="${wd.frame_ms}" hop_ms="${wd.hop_ms}" harmonicity="${wd.harmonicity_mean}">`);
+        lines.push(`    <CONSTRUCTIVE_GLOBAL>${wd.constructive_global.map(x => `${x.hz}:${x.weight}`).join(',')}</CONSTRUCTIVE_GLOBAL>`);
+        lines.push(`    <DECONSTRUCTIVE_GLOBAL>${wd.deconstructive_global.map(x => `${x.hz}:${x.score}`).join(',')}</DECONSTRUCTIVE_GLOBAL>`);
+        const fCount = Math.min(maxFrames, wd.frames.length);
+        for (let i = 0; i < fCount; i++) {
+          const fr = wd.frames[i];
+          lines.push(`    <F i="${fr.i}" t="${fr.t}" c="${fr.class}" a="${fr.arpa}" rms="${fr.rms}" ce="${fr.centroid}" fl="${fr.flatness}" cst="${fr.constructive.map(p => `${p.hz}:${p.amp}`).join('|')}" dst="${fr.deconstructive.join('|')}" />`);
+        }
+        if (wd.frames.length > fCount) lines.push(`    <F_TRUNCATED count="${wd.frames.length - fCount}" />`);
+        lines.push('  </WAVE_DNA>');
+      }
+      if (lb) {
+        lines.push(`  <LATTICE_BUNDLE events="${lb.event_count}" envelopes="${lb.envelope_count}" transcript="${String(lb.transcript || '').replace(/"/g, '&quot;')}">`);
+        const eCount = Math.min(maxEvents, lb.events.length);
+        for (let i = 0; i < eCount; i++) {
+          const e = lb.events[i];
+          lines.push(`    <E i="${e.index}" w="${e.word}" p="${e.phoneme}" t0="${e.start_s}" t1="${e.end_s}" f1="${e.controls.f1}" f2="${e.controls.f2}" f3="${e.controls.f3}" vg="${e.controls.voiceGain}" ng="${e.controls.noiseGain}" pitch="${e.controls.pitchHz}" />`);
+        }
+        if (lb.events.length > eCount) lines.push(`    <E_TRUNCATED count="${lb.events.length - eCount}" />`);
+        lines.push('  </LATTICE_BUNDLE>');
+      }
+      lines.push('</TXA_MARKUP>');
+      return lines.join('\n');
+    }
+
+    function renderWaveDnaArtifacts() {
+      if (ui.waveModelSummary) {
+        if (!st.waveDna) {
+          ui.waveModelSummary.textContent = '--';
+        } else {
+          ui.waveModelSummary.textContent = [
+            `F:${st.waveDna.frame_count}`,
+            `HARM:${Number(st.waveDna.harmonicity_mean || 0).toFixed(4)}`,
+            `C_GLOBAL:${st.waveDna.constructive_global.slice(0, 4).map(x => `${x.hz}Hz`).join('/')}`,
+            `D_GLOBAL:${st.waveDna.deconstructive_global.slice(0, 3).map(x => `${x.hz}Hz`).join('/')}`
+          ].join(' | ');
+        }
+      }
+      if (ui.txaMarkup) {
+        ui.txaMarkup.textContent = st.txaMarkupText || 'NO MARKUP.';
+      }
+    }
+
+    function synthesizeReanimatedFromWaveDna(waveDna, sampleRate = 16000) {
+      if (!waveDna?.frames?.length) return new Float32Array(0);
+      const totalSamples = Math.max(1, Math.ceil((waveDna.duration_s || 0) * sampleRate) + sampleRate * 0.02);
+      const out = new Float32Array(totalSamples);
+      const twoPi = Math.PI * 2;
+      for (let i = 0; i < waveDna.frames.length; i++) {
+        const fr = waveDna.frames[i];
+        const start = Math.max(0, Math.floor((fr.t || 0) * sampleRate));
+        const len = Math.max(1, Math.floor((fr.dur || (HOP_MS / 1000)) * sampleRate));
+        const peaks = (fr.constructive || []).slice(0, 4);
+        const noiseBase = clamp((fr.flatness || 0) * 0.35 + (fr.class === 'FRIC' ? 0.12 : 0), 0, 0.62);
+        const eGain = clamp((fr.rms || 0) * 8.5, 0.08, 1.0);
+        const deconPenalty = ((fr.deconstructive || []).length ? 1 - Math.min(0.24, (fr.deconstructive[0] || 0) / (sampleRate / 2)) : 1);
+        for (let n = 0; n < len; n++) {
+          const idx = start + n;
+          if (idx >= out.length) break;
+          const t = idx / sampleRate;
+          const env = Math.sin((Math.PI * (n + 0.5)) / len);
+          let tonal = 0;
+          for (let p = 0; p < peaks.length; p++) {
+            const hz = peaks[p].hz || 0;
+            const amp = peaks[p].amp || 0;
+            tonal += amp * Math.sin(twoPi * hz * t + p * 0.37);
+          }
+          const noise = (Math.random() * 2 - 1) * noiseBase;
+          out[idx] += (tonal * 0.9 + noise * 0.55) * env * eGain * deconPenalty;
+        }
+      }
+      let peak = 1e-9;
+      for (let i = 0; i < out.length; i++) {
+        const a = Math.abs(out[i]);
+        if (a > peak) peak = a;
+      }
+      const scale = peak > 0.95 ? 0.95 / peak : 1;
+      if (scale !== 1) {
+        for (let i = 0; i < out.length; i++) out[i] *= scale;
+      }
+      return out;
+    }
+
+    async function reanimateFromWaveDna() {
+      if (!st.waveDna) {
+        await buildWaveDnaModel();
+      }
+      if (!st.waveDna) {
+        setStatus('NO WAVEDNA', true);
+        return;
+      }
+      const sr = 16000;
+      const data = synthesizeReanimatedFromWaveDna(st.waveDna, sr);
+      if (!data.length) {
+        setStatus('REANIMATE EMPTY', true);
+        return;
+      }
+      if (st.reanimatedUrl) {
+        try { URL.revokeObjectURL(st.reanimatedUrl); } catch (err) { /* ignore */ }
+      }
+      const blob = encodeWav16(data, sr);
+      const url = URL.createObjectURL(blob);
+      st.reanimatedUrl = url;
+      ui.player.pause();
+      ui.player.src = url;
+      ui.player.currentTime = 0;
+      st.sourceType = 'WAVEDNA_REANIMATED';
+      try {
+        await ui.player.play();
+      } catch (err) {
+        // user gesture may be required
+      }
+      setStatus(`REANIMATED ${round(data.length / sr, 3)}S`);
+    }
+
+    function exportWaveDnaBundle() {
+      const track = getCurrentTrack();
+      if (!track) return;
+      if (!st.waveDna) {
+        setStatus('NO WAVEDNA TO EXPORT', true);
+        return;
+      }
+      const payload = {
+        exported_at: new Date().toISOString(),
+        tool: 'txa-shield-alpha-prime',
+        track,
+        wave_dna: st.waveDna,
+        lattice_bundle: st.latticeBundle,
+        txa_markup: st.txaMarkupText,
+        transcript_seed: getTranscriptSeed()
+      };
+      const file = `txa_${String(track.track_number || st.trackIndex + 1).padStart(2, '0')}_wave_dna_bundle.json`;
+      triggerDownload(file, new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+      setStatus(`EXPORTED ${file}`);
+    }
+
+    function reindexSegments() {
+      for (let i = 0; i < st.segments.length; i++) {
+        st.segments[i].index = i;
+        st.segments[i].dur_s = round(Math.max(0, st.segments[i].end_s - st.segments[i].start_s), 4);
+      }
+    }
+
+    function rebuildClassCounts() {
+      const counts = {};
+      for (let i = 0; i < st.segments.length; i++) {
+        const c = st.segments[i].class || 'MIX';
+        counts[c] = (counts[c] || 0) + 1;
+      }
+      st.classCounts = counts;
+    }
+
+    function getCurrentTrack() {
+      if (st.trackIndex < 0 || st.trackIndex >= st.manifest.length) return null;
+      return st.manifest[st.trackIndex];
+    }
+
+    function getMapTrack(track) {
+      if (!track) return null;
+      return st.mapById.get(track.id) || st.mapByFile.get(track.file) || st.mapByTrackNumber.get(String(track.track_number)) || null;
+    }
+
+    function findSegmentIndexAtTime(sec) {
+      if (!st.segments.length) return -1;
+      const t = clamp(sec, 0, st.duration || 0);
+      let lo = 0;
+      let hi = st.segments.length - 1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        const seg = st.segments[mid];
+        if (t < seg.start_s) hi = mid - 1;
+        else if (t > seg.end_s) lo = mid + 1;
+        else return mid;
+      }
+      return clamp(lo, 0, st.segments.length - 1);
+    }
+
+    function getActiveTime() {
+      if (st.seekDragging) {
+        const val = parseInt(ui.seekSlider.value, 10) || 0;
+        return (val / 1000) * st.duration;
+      }
+      return ui.player.currentTime || 0;
+    }
+
+    function getActiveSegment() {
+      const idx = st.activeSegmentIndex;
+      if (idx < 0 || idx >= st.segments.length) return null;
+      return st.segments[idx];
+    }
+
+    function getSelectedSegment() {
+      const idx = st.selectedSegmentIndex;
+      if (idx < 0 || idx >= st.segments.length) return null;
+      return st.segments[idx];
+    }
+
+    function computeWavePeaks(samples, bins = 2600) {
+      if (!samples || !samples.length) return new Float32Array(0);
+      const out = new Float32Array(bins);
+      const chunk = Math.max(1, Math.floor(samples.length / bins));
+      for (let i = 0; i < bins; i++) {
+        const s = i * chunk;
+        const e = Math.min(samples.length, s + chunk);
+        let peak = 0;
+        for (let j = s; j < e; j++) {
+          const a = Math.abs(samples[j]);
+          if (a > peak) peak = a;
+        }
+        out[i] = peak;
+      }
+      return out;
+    }
+
+    function ensureCanvasSize(canvas, minH = 120) {
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(220, Math.round((canvas.clientWidth || 700) * dpr));
+      const h = Math.max(minH, Math.round((canvas.clientHeight || minH) * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+    }
+
+    function drawWaveform() {
+      const canvas = ui.waveCanvas;
+      const ctx = canvas.getContext('2d');
+      ensureCanvasSize(canvas, 180);
+      const w = canvas.width;
+      const h = canvas.height;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(0,0,0,0.72)';
+      ctx.fillRect(0, 0, w, h);
+
+      if (!st.wavePeaks || !st.wavePeaks.length) {
+        ctx.fillStyle = 'rgba(255,255,255,0.34)';
+        ctx.font = '12px "IBM Plex Mono", monospace';
+        ctx.fillText('NO WAVE', 10, 20);
+        return;
+      }
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2);
+      ctx.lineTo(w, h / 2);
+      ctx.stroke();
+
+      const peaks = st.wavePeaks;
+      const xStep = w / peaks.length;
+      for (let i = 0; i < peaks.length; i++) {
+        const amp = Math.pow(clamp(peaks[i], 0, 1), 0.72);
+        const y = amp * (h * 0.45);
+        const x = i * xStep;
+        ctx.fillStyle = `rgba(51,214,208,${0.16 + amp * 0.8})`;
+        ctx.fillRect(x, (h / 2) - y, xStep + 0.8, y * 2);
+      }
+
+      if (st.segments.length && st.duration > 0) {
+        for (let i = 0; i < st.segments.length; i++) {
+          const seg = st.segments[i];
+          const x0 = clamp(seg.start_s / st.duration, 0, 1) * w;
+          const x1 = clamp(seg.end_s / st.duration, 0, 1) * w;
+          if (x1 - x0 < 1.4) continue;
+          const color = (CLASS_LIBRARY[seg.class] || CLASS_LIBRARY.MIX).color;
+          ctx.fillStyle = `${color}22`;
+          ctx.fillRect(x0, 0, x1 - x0, 10);
+        }
+      }
+
+      const cursorX = clamp(getActiveTime() / Math.max(0.001, st.duration), 0, 1) * w;
+      ctx.strokeStyle = 'rgba(255,255,255,0.94)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(cursorX, 0);
+      ctx.lineTo(cursorX, h);
+      ctx.stroke();
+    }
+
+    function drawSegmentTimeline() {
+      const canvas = ui.segmentCanvas;
+      const ctx = canvas.getContext('2d');
+      ensureCanvasSize(canvas, 92);
+      const w = canvas.width;
+      const h = canvas.height;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(0,0,0,0.78)';
+      ctx.fillRect(0, 0, w, h);
+
+      if (!st.segments.length || st.duration <= 0) {
+        ctx.fillStyle = 'rgba(255,255,255,0.34)';
+        ctx.font = '11px "IBM Plex Mono", monospace';
+        ctx.fillText('NO SEGMENTS', 8, 16);
+        return;
+      }
+
+      for (let i = 0; i < st.segments.length; i++) {
+        const seg = st.segments[i];
+        const x0 = clamp(seg.start_s / st.duration, 0, 1) * w;
+        const x1 = clamp(seg.end_s / st.duration, 0, 1) * w;
+        const sw = Math.max(0.8, x1 - x0);
+        const color = (CLASS_LIBRARY[seg.class] || CLASS_LIBRARY.MIX).color;
+        ctx.fillStyle = `${color}cc`;
+        ctx.fillRect(x0, 14, sw, h - 22);
+      }
+
+      const selected = getSelectedSegment();
+      if (selected) {
+        const x0 = clamp(selected.start_s / st.duration, 0, 1) * w;
+        const x1 = clamp(selected.end_s / st.duration, 0, 1) * w;
+        ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(x0 + 0.5, 14.5, Math.max(1, x1 - x0 - 1), h - 23);
+      }
+
+      const active = getActiveSegment();
+      if (active) {
+        const x0 = clamp(active.start_s / st.duration, 0, 1) * w;
+        const x1 = clamp(active.end_s / st.duration, 0, 1) * w;
+        ctx.strokeStyle = 'rgba(255,143,77,0.95)';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(x0 + 0.5, 15.5, Math.max(1, x1 - x0 - 1), h - 25);
+      }
+
+      const t = getActiveTime();
+      const x = clamp(t / st.duration, 0, 1) * w;
+      ctx.strokeStyle = 'rgba(255,255,255,0.96)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+
+      const seg = active || selected;
+      if (seg) {
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.font = '10px "IBM Plex Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${seg.class}/${seg.arpa_hint} C:${(seg.confidence || 0).toFixed(2)} IDX:${seg.index}`, 6, 10);
+      }
+    }
+
+    function drawAll(force = false) {
+      drawWaveform();
+      drawSegmentTimeline();
+      syncTransport(force);
+      syncSegmentPanels();
+      syncClassButtons();
+      syncShapeTable();
+      syncMeta();
+      renderDecomposition();
+      renderWaveDnaArtifacts();
+    }
+
+    function syncTransport(force = false) {
+      if (!st.duration) {
+        ui.timeNow.textContent = '00:00.00';
+        ui.timeEnd.textContent = '00:00.00';
+        return;
+      }
+      ui.timeNow.textContent = fmtTime(getActiveTime());
+      ui.timeEnd.textContent = fmtTime(st.duration);
+      if (!st.seekDragging || force) {
+        const pct = clamp(getActiveTime() / st.duration, 0, 1);
+        ui.seekSlider.value = String(Math.round(pct * 1000));
+      }
+    }
+
+    function syncSegmentPanels() {
+      const a = getActiveSegment();
+      const s = getSelectedSegment();
+      ui.activeSegment.textContent = a
+        ? `${a.index} ${a.class} ${fmtTime(a.start_s)}-${fmtTime(a.end_s)}`
+        : 'NONE';
+      ui.selectedSegment.textContent = s
+        ? `${s.index} ${s.class} ${fmtTime(s.start_s)}-${fmtTime(s.end_s)} O:${s.originalIndex ?? '--'}`
+        : 'NONE';
+    }
+
+    function syncClassButtons() {
+      const selected = getSelectedSegment();
+      const cls = selected?.class || '';
+      const buttons = ui.classGrid.querySelectorAll('.class-btn');
+      buttons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.cls === cls);
+      });
+    }
+
+    function syncShapeTable() {
+      const s = getSelectedSegment();
+      if (!s) {
+        ui.shapeTable.innerHTML = '<div>VOICEGAIN</div><div class="v">--</div>';
+        return;
+      }
+      const sh = s.shape || CLASS_LIBRARY[s.class]?.shape || CLASS_LIBRARY.MIX.shape;
+      const f = s.features || {};
+      const rows = [
+        ['CLASS', s.class],
+        ['ARPA', s.arpa_hint || '--'],
+        ['CONF', (s.confidence ?? 0).toFixed(3)],
+        ['VOICEGAIN', Number(sh.voiceGain || 0).toFixed(3)],
+        ['NOISEGAIN', Number(sh.noiseGain || 0).toFixed(3)],
+        ['CONSONANT', Number(sh.consonantTightness || 0).toFixed(3)],
+        ['VOWELFLOW', Number(sh.vowelFlow || 0).toFixed(3)],
+        ['RELEASE', Number(sh.releaseScale || 0).toFixed(3)],
+        ['VIBRATO', Number(sh.vibratoBoost || 0).toFixed(4)],
+        ['RMS', Number(f.rms || 0).toFixed(5)],
+        ['ZCR', Number(f.zcr || 0).toFixed(5)],
+        ['CENTROID', Number(f.centroid || 0).toFixed(1)],
+        ['FLATNESS', Number(f.flatness || 0).toFixed(5)]
+      ];
+      ui.shapeTable.innerHTML = rows.map(row => `<div>${row[0]}</div><div class="v">${row[1]}</div>`).join('');
+    }
+
+    function syncMeta() {
+      const track = getCurrentTrack();
+      if (!track) {
+        ui.trackMeta.textContent = 'TRACK: --';
+        ui.analysisMeta.textContent = 'ANALYSIS: --';
+        ui.classCounts.textContent = '--';
+        return;
+      }
+      const wd = st.waveDna ? ` WAVEDNA:${st.waveDna.frame_count}` : ' WAVEDNA:--';
+      const lb = st.latticeBundle ? ` LATTICE_EVT:${st.latticeBundle.event_count}` : ' LATTICE_EVT:--';
+      ui.trackMeta.textContent = `TRACK: ${track.track_number || '--'} ${track.title} | SOURCE: ${st.sourceType} | MODE: ${st.analysisMode} | DURATION: ${fmtTime(st.duration)} | SEGMENTS: ${st.segments.length}${wd}${lb}`;
+      const t = st.thresholds;
+      const metric = st.analysisMetrics
+        ? ` SCORE:${Number(st.analysisScore || 0).toFixed(1)} VOI:${(st.analysisMetrics.voicedRatio * 100).toFixed(1)}% TR/S:${Number(st.analysisMetrics.transitionsPerSec || 0).toFixed(2)}`
+        : ` SCORE:${Number(st.analysisScore || 0).toFixed(1)}`;
+      ui.analysisMeta.textContent = t
+        ? `THRESHOLDS RMS_NOISE:${(t.rms_noise || 0).toFixed(5)} RMS_GATE:${(t.rms_threshold || 0).toFixed(5)} FLUX_SPLIT:${(t.flux_threshold || 0).toFixed(3)}${metric} | REV:${st.analysisRevision}`
+        : `THRESHOLDS: N/A${metric} | REV:${st.analysisRevision}`;
+
+      const dist = CLASS_ORDER
+        .map(c => `${c}:${st.classCounts[c] || 0}`)
+        .join(' ');
+      ui.classCounts.textContent = st.rlSummary ? `${dist}\n${st.rlSummary}` : dist;
+    }
+
+    function buildClassButtons() {
+      ui.classGrid.innerHTML = '';
+      CLASS_ORDER.forEach(cls => {
+        const def = CLASS_LIBRARY[cls];
+        const btn = document.createElement('button');
+        btn.className = 'class-btn';
+        btn.dataset.cls = cls;
+        btn.textContent = `${cls} (${def.arpa})`;
+        btn.style.borderColor = `${def.color}88`;
+        btn.style.background = `${def.color}18`;
+        btn.onclick = () => applyClassToSelected(cls);
+        ui.classGrid.appendChild(btn);
+      });
+    }
+
+    function applyClassToSelected(cls) {
+      const seg = getSelectedSegment();
+      if (!seg) return;
+      const def = CLASS_LIBRARY[cls] || CLASS_LIBRARY.MIX;
+      const before = seg.class;
+      seg.class = cls;
+      seg.arpa_hint = def.arpa;
+      seg.shape = deepClone(def.shape);
+      seg.confidence = Math.max(0.52, seg.confidence || 0.6);
+      markCorrection(seg.index, `CLASS ${before}->${cls}`);
+      rebuildClassCounts();
+      refreshAnalysisScore();
+      buildSymbolDecomposition();
+      buildLatticeBundleFromTranscript();
+      drawAll(true);
+      setStatus(`SEG ${seg.index} CLASS ${cls}`);
+    }
+
+    function markCorrection(index, note) {
+      const track = getCurrentTrack();
+      if (!track) return;
+      if (!st.corrections[track.id]) st.corrections[track.id] = [];
+      st.corrections[track.id].push({
+        at: new Date().toISOString(),
+        segment_index: index,
+        note
+      });
+      if (st.corrections[track.id].length > 200) {
+        st.corrections[track.id] = st.corrections[track.id].slice(-200);
+      }
+    }
+
+    function setSelectedSegmentIndex(index, syncSeek = false) {
+      if (!st.segments.length) {
+        st.selectedSegmentIndex = -1;
+        drawAll(true);
+        return;
+      }
+      st.selectedSegmentIndex = clamp(index, 0, st.segments.length - 1);
+      const seg = getSelectedSegment();
+      if (syncSeek && seg) {
+        ui.player.currentTime = seg.start_s;
+      }
+      drawAll(true);
+    }
+
+    function stepSegment(delta) {
+      if (!st.segments.length) return;
+      const start = st.selectedSegmentIndex >= 0 ? st.selectedSegmentIndex : 0;
+      setSelectedSegmentIndex(start + delta, false);
+      const seg = getSelectedSegment();
+      if (seg) setStatus(`SEG ${seg.index} ${seg.class}`);
+    }
+
+    function splitSelectedAtCursor() {
+      const seg = getSelectedSegment();
+      if (!seg) return;
+      const t = getActiveTime();
+      const minDur = 0.04;
+      if (t <= seg.start_s + minDur || t >= seg.end_s - minDur) {
+        setStatus('SPLIT POINT OUTSIDE SAFE RANGE', true);
+        return;
+      }
+      const idx = seg.index;
+      const left = deepClone(seg);
+      const right = deepClone(seg);
+      left.end_s = round(t, 4);
+      left.dur_s = round(left.end_s - left.start_s, 4);
+      right.start_s = round(t, 4);
+      right.dur_s = round(right.end_s - right.start_s, 4);
+      st.segments.splice(idx, 1, left, right);
+      reindexSegments();
+      rebuildClassCounts();
+      refreshAnalysisScore();
+      buildSymbolDecomposition();
+      buildLatticeBundleFromTranscript();
+      setSelectedSegmentIndex(idx + 1, false);
+      markCorrection(idx, 'SPLIT');
+      setStatus(`SEG SPLIT @ ${fmtTime(t)}`);
+    }
+
+    function mergeSelectedWithNext() {
+      const seg = getSelectedSegment();
+      if (!seg) return;
+      const idx = seg.index;
+      if (idx >= st.segments.length - 1) {
+        setStatus('NO NEXT SEGMENT TO MERGE', true);
+        return;
+      }
+      const next = st.segments[idx + 1];
+      const merged = deepClone(seg);
+      merged.end_s = next.end_s;
+      merged.dur_s = round(merged.end_s - merged.start_s, 4);
+      if ((next.confidence || 0) > (merged.confidence || 0)) {
+        merged.class = next.class;
+        merged.arpa_hint = next.arpa_hint;
+        merged.shape = deepClone(next.shape);
+        merged.confidence = next.confidence;
+      }
+      st.segments.splice(idx, 2, merged);
+      reindexSegments();
+      rebuildClassCounts();
+      refreshAnalysisScore();
+      buildSymbolDecomposition();
+      buildLatticeBundleFromTranscript();
+      setSelectedSegmentIndex(idx, false);
+      markCorrection(idx, 'MERGE_NEXT');
+      setStatus(`SEG MERGED ${idx}`);
+    }
+
+    function revertSelectedSegment() {
+      const seg = getSelectedSegment();
+      if (!seg) return;
+      if (!st.baseSegments.length || seg.originalIndex === null || seg.originalIndex === undefined) {
+        setStatus('NO BASE MAP FOR THIS SEGMENT', true);
+        return;
+      }
+      const base = st.baseSegments.find(x => x.index === seg.originalIndex);
+      if (!base) {
+        setStatus('BASE SEGMENT MISSING', true);
+        return;
+      }
+      seg.class = base.class;
+      seg.arpa_hint = base.arpa_hint;
+      seg.shape = deepClone(base.shape);
+      seg.confidence = base.confidence;
+      seg.features = deepClone(base.features || {});
+      rebuildClassCounts();
+      refreshAnalysisScore();
+      buildSymbolDecomposition();
+      buildLatticeBundleFromTranscript();
+      drawAll(true);
+      markCorrection(seg.index, 'REVERT_BASE_CLASS');
+      setStatus(`SEG ${seg.index} REVERTED`);
+    }
+
+    function resetToMap() {
+      if (!st.baseSegments.length) {
+        setStatus('NO MAP SNAPSHOT AVAILABLE', true);
+        return;
+      }
+      st.segments = deepClone(st.baseSegments);
+      st.sourceType = 'PHONEME_MAP_RESET';
+      const scored = scoreSegmentation(st.segments, st.thresholds || {}, st.duration || 0);
+      st.analysisScore = scored.score;
+      st.analysisMetrics = scored.metrics;
+      st.analysisRevision += 1;
+      reindexSegments();
+      rebuildClassCounts();
+      st.selectedSegmentIndex = st.segments.length ? 0 : -1;
+      buildSymbolDecomposition();
+      buildLatticeBundleFromTranscript();
+      drawAll(true);
+      setStatus('RESET TO PHONEME MAP');
+    }
+
+    function collectTrackEdits() {
+      if (!st.baseSegments.length) {
+        return st.segments.map(seg => ({
+          index: seg.index,
+          class: seg.class,
+          arpa_hint: seg.arpa_hint
+        }));
+      }
+      const edits = [];
+      for (let i = 0; i < st.segments.length; i++) {
+        const seg = st.segments[i];
+        const base = seg.originalIndex !== null && seg.originalIndex !== undefined
+          ? st.baseSegments.find(x => x.index === seg.originalIndex)
+          : null;
+        if (!base || base.class !== seg.class || base.arpa_hint !== seg.arpa_hint || Math.abs((base.start_s || 0) - (seg.start_s || 0)) > 1e-4 || Math.abs((base.end_s || 0) - (seg.end_s || 0)) > 1e-4) {
+          edits.push({
+            index: seg.index,
+            original_index: seg.originalIndex ?? null,
+            start_s: seg.start_s,
+            end_s: seg.end_s,
+            class: seg.class,
+            arpa_hint: seg.arpa_hint,
+            confidence: seg.confidence
+          });
+        }
+      }
+      return edits;
+    }
+
+    function triggerDownload(name, blob) {
+      const href = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = href;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(href), 1800);
+    }
+
+    function exportCurrentTrack() {
+      const track = getCurrentTrack();
+      if (!track) return;
+      const payload = {
+        exported_at: new Date().toISOString(),
+        tool: 'txa-shield-alpha-prime',
+        track,
+        source_type: st.sourceType,
+        analysis_mode: st.analysisMode,
+        analysis_revision: st.analysisRevision,
+        analysis_score: round(st.analysisScore || 0, 4),
+        analysis_metrics: st.analysisMetrics,
+        thresholds: st.thresholds,
+        duration_s: round(st.duration, 4),
+        biases: {
+          rms_bias: parseFloat(ui.rmsBias.value) || 0,
+          flux_bias: parseFloat(ui.fluxBias.value) || 0
+        },
+        rl_summary: st.rlSummary || '',
+        decomposition: st.decomposition || {},
+        transcript_stack: {
+          symbolic: st.decomposition?.symbolicTranscript || '',
+          lexical: st.decomposition?.lexicalTranscript || '',
+          external: st.externalTranscript || ''
+        },
+        wave_dna_summary: st.waveDna ? {
+          frame_count: st.waveDna.frame_count,
+          harmonicity_mean: st.waveDna.harmonicity_mean,
+          constructive_global: st.waveDna.constructive_global,
+          deconstructive_global: st.waveDna.deconstructive_global
+        } : null,
+        lattice_bundle: st.latticeBundle || null,
+        txa_markup: st.txaMarkupText || '',
+        lexicon_words: st.lexiconWords || [],
+        class_counts: st.classCounts,
+        edits: collectTrackEdits(),
+        corrections_log: st.corrections[track.id] || [],
+        segments: st.segments
+      };
+      const file = `txa_${String(track.track_number || st.trackIndex + 1).padStart(2, '0')}_alpha_prime.json`;
+      triggerDownload(file, new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+      setStatus(`EXPORTED ${file}`);
+    }
+
+    function exportSession() {
+      const tracks = st.manifest.map(track => {
+        const edited = st.corrections[track.id] || [];
+        return {
+          track_id: track.id,
+          track_number: track.track_number,
+          title: track.title,
+          edits: edited.length,
+          notes: edited
+        };
+      });
+      const payload = {
+        exported_at: new Date().toISOString(),
+        tool: 'txa-shield-alpha-prime',
+        manifest_count: st.manifest.length,
+        last_analysis_mode: st.analysisMode,
+        last_analysis_score: round(st.analysisScore || 0, 4),
+        rl_summary: st.rlSummary || '',
+        session_log: st.sessionLog,
+        tracks
+      };
+      triggerDownload('txa_alpha_prime_session.json', new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+      setStatus('EXPORTED SESSION');
+    }
+
+    function onPlayerTimeUpdate() {
+      if (!st.duration) return;
+      const t = ui.player.currentTime || 0;
+      st.activeSegmentIndex = findSegmentIndexAtTime(t);
+      drawAll(false);
+    }
+
+    function onWavePointer(event, seekOnly = false) {
+      if (!st.duration) return;
+      const canvas = seekOnly ? ui.segmentCanvas : ui.waveCanvas;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width) return;
+      const x = clamp((event.clientX - rect.left) / rect.width, 0, 1);
+      const t = x * st.duration;
+      ui.player.currentTime = t;
+      st.activeSegmentIndex = findSegmentIndexAtTime(t);
+      st.selectedSegmentIndex = st.activeSegmentIndex;
+      drawAll(true);
+      setStatus(`${seekOnly ? 'SEGMENT' : 'WAVE'} SEEK ${fmtTime(t)}`);
+    }
+
+    async function loadTrack(index) {
+      if (index < 0 || index >= st.manifest.length) return;
+      st.trackIndex = index;
+      const track = st.manifest[index];
+      setStatus(`LOADING ${track.title}`);
+
+      ui.player.pause();
+      ui.player.src = track.path;
+      ui.player.currentTime = 0;
+
+      const decoded = await decodeTrackToMono(track.path);
+      st.mono = decoded.mono;
+      st.sampleRate = decoded.sampleRate;
+      st.duration = decoded.duration;
+      st.analysisFrames = null;
+      st.monoResampled = null;
+      st.analysisScore = 0;
+      st.analysisMetrics = null;
+      st.rlSummary = '';
+      st.externalTranscript = '';
+      st.waveDna = null;
+      st.latticeBundle = null;
+      st.txaMarkupText = '';
+      if (st.reanimatedUrl) {
+        try { URL.revokeObjectURL(st.reanimatedUrl); } catch (err) { /* ignore */ }
+        st.reanimatedUrl = '';
+      }
+      st.decomposition = {
+        classStream: '',
+        arpaStream: '',
+        prosodyStream: '',
+        compositeStream: '',
+        symbolicTranscript: '',
+        lexicalTranscript: ''
+      };
+      st.wavePeaks = computeWavePeaks(st.mono, 2600);
+      ui.seekSlider.value = '0';
+
+      const mapTrack = getMapTrack(track);
+      if (mapTrack && Array.isArray(mapTrack.segments) && mapTrack.segments.length) {
+        st.baseSegments = mapTrack.segments.map(seg => ({ ...deepClone(seg), originalIndex: seg.index }));
+        st.segments = deepClone(st.baseSegments);
+        st.thresholds = mapTrack.thresholds ? deepClone(mapTrack.thresholds) : null;
+        st.sourceType = 'PHONEME_MAP';
+        const scored = scoreSegmentation(st.segments, st.thresholds || {}, st.duration || 0);
+        st.analysisScore = scored.score;
+        st.analysisMetrics = scored.metrics;
+        st.analysisRevision += 1;
+        setStatus(`TRACK READY ${track.track_number} MAP ${st.segments.length} SEG`);
+      } else {
+        st.baseSegments = [];
+        await analyzeFromWav();
+        st.sourceType = 'WAV_ANALYSIS';
+        setStatus(`TRACK READY ${track.track_number} ANALYZED ${st.segments.length} SEG`);
+      }
+
+      await loadLyricsLexiconForTrack(track);
+      reindexSegments();
+      rebuildClassCounts();
+      refreshAnalysisScore();
+      buildSymbolDecomposition();
+      buildLatticeBundleFromTranscript();
+      st.activeSegmentIndex = st.segments.length ? 0 : -1;
+      st.selectedSegmentIndex = st.segments.length ? 0 : -1;
+      drawAll(true);
+    }
+
+    async function loadAssets() {
+      setStatus('LOADING MANIFEST + PHONEME MAP');
+      const [manifestPayload, mapPayload] = await Promise.all([
+        fetchJson('./WAV_waves/manifest.json'),
+        fetchJson('./WAV_waves/phoneme_map.json')
+      ]);
+
+      st.manifest = Array.isArray(manifestPayload.tracks) ? manifestPayload.tracks : [];
+      st.phonemeMap = Array.isArray(mapPayload.tracks) ? mapPayload.tracks : [];
+      st.mapById.clear();
+      st.mapByFile.clear();
+      st.mapByTrackNumber.clear();
+      st.phonemeMap.forEach(track => {
+        if (track?.id) st.mapById.set(track.id, track);
+        if (track?.file) st.mapByFile.set(track.file, track);
+        if (track?.track_number !== undefined && track?.track_number !== null) {
+          st.mapByTrackNumber.set(String(track.track_number), track);
+        }
+      });
+
+      ui.trackSelect.innerHTML = '';
+      st.manifest.forEach((track, i) => {
+        const opt = document.createElement('option');
+        opt.value = String(i);
+        opt.textContent = `${String(track.track_number || i + 1).padStart(2, '0')} ${track.title}`;
+        ui.trackSelect.appendChild(opt);
+      });
+
+      if (!st.manifest.length) {
+        setStatus('NO WAV TRACKS FOUND', true);
+        return;
+      }
+
+      await loadTrack(0);
+      setStatus(`ASSETS READY ${st.manifest.length} TRACKS / ${st.phonemeMap.length} MAPS`);
+    }
+
+    function syncHotkeys(event) {
+      const tag = String(event.target?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+
+      if (event.code === 'Space') {
+        event.preventDefault();
+        if (ui.player.paused) ui.player.play(); else ui.player.pause();
+        return;
+      }
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        stepSegment(-1);
+        return;
+      }
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        stepSegment(1);
+        return;
+      }
+      if (event.key.toLowerCase() === 's') {
+        event.preventDefault();
+        splitSelectedAtCursor();
+        return;
+      }
+      if (event.key.toLowerCase() === 'm') {
+        event.preventDefault();
+        mergeSelectedWithNext();
+        return;
+      }
+      if (event.key.toLowerCase() === 'r') {
+        event.preventDefault();
+        revertSelectedSegment();
+        return;
+      }
+
+      const num = Number(event.key);
+      if (Number.isInteger(num) && num >= 1 && num <= CLASS_ORDER.length) {
+        event.preventDefault();
+        applyClassToSelected(CLASS_ORDER[num - 1]);
+      }
+    }
+
+    function bindEvents() {
+      ui.btnReload.onclick = async () => {
+        try {
+          await loadAssets();
+        } catch (err) {
+          setStatus(`ASSET LOAD FAIL ${err.message || err}`, true);
+        }
+      };
+
+      ui.trackSelect.onchange = async () => {
+        const idx = parseInt(ui.trackSelect.value, 10);
+        if (!Number.isFinite(idx)) return;
+        try {
+          await loadTrack(idx);
+        } catch (err) {
+          setStatus(`TRACK LOAD FAIL ${err.message || err}`, true);
+        }
+      };
+
+      ui.btnPlay.onclick = async () => {
+        try {
+          if (st.audioContext && st.audioContext.state === 'suspended') {
+            await st.audioContext.resume();
+          }
+        } catch (err) {
+          // ignore
+        }
+        if (ui.player.paused) {
+          await ui.player.play();
+          setStatus('PLAY');
+        } else {
+          ui.player.pause();
+          setStatus('PAUSE');
+        }
+      };
+
+      ui.btnStop.onclick = () => {
+        ui.player.pause();
+        ui.player.currentTime = 0;
+        st.activeSegmentIndex = findSegmentIndexAtTime(0);
+        drawAll(true);
+        setStatus('STOP');
+      };
+
+      ui.btnAnalyze.onclick = async () => {
+        try {
+          await analyzeFromWav();
+        } catch (err) {
+          setStatus(`ANALYSIS FAIL ${err.message || err}`, true);
+        }
+      };
+
+      ui.algoMode.onchange = () => {
+        st.analysisMode = ui.algoMode.value || 'RULE_HEURISTIC';
+        setStatus(`MODE SET ${st.analysisMode}`);
+      };
+
+      ui.btnRlTune.onclick = async () => {
+        try {
+          await runRlTune();
+        } catch (err) {
+          setStatus(`RL TUNE FAIL ${err.message || err}`, true);
+        }
+      };
+
+      ui.btnDecompose.onclick = () => {
+        buildSymbolDecomposition();
+        buildLatticeBundleFromTranscript();
+        drawAll(true);
+        setStatus('SYMBOL DECODE READY');
+      };
+
+      ui.btnWaveDna.onclick = async () => {
+        try {
+          await buildWaveDnaModel();
+        } catch (err) {
+          setStatus(`WAVEDNA FAIL ${err.message || err}`, true);
+        }
+      };
+
+      ui.btnReanimate.onclick = async () => {
+        try {
+          await reanimateFromWaveDna();
+        } catch (err) {
+          setStatus(`REANIMATE FAIL ${err.message || err}`, true);
+        }
+      };
+
+      ui.btnExportWaveDna.onclick = () => {
+        exportWaveDnaBundle();
+      };
+
+      ui.btnRunAsr.onclick = async () => {
+        try {
+          await runExternalAsr();
+        } catch (err) {
+          setStatus(`ASR FAIL ${err.message || err}`, true);
+        }
+      };
+
+      ui.btnResetMap.onclick = () => resetToMap();
+      ui.btnExportTrack.onclick = () => exportCurrentTrack();
+      ui.btnExportSession.onclick = () => exportSession();
+
+      ui.rmsBias.oninput = () => {
+        ui.analysisMeta.textContent = `RMS_BIAS:${Number(ui.rmsBias.value).toFixed(2)} FLUX_BIAS:${Number(ui.fluxBias.value).toFixed(2)} | CLICK ANALYZE WAV TO APPLY`;
+      };
+
+      ui.fluxBias.oninput = () => {
+        ui.analysisMeta.textContent = `RMS_BIAS:${Number(ui.rmsBias.value).toFixed(2)} FLUX_BIAS:${Number(ui.fluxBias.value).toFixed(2)} | CLICK ANALYZE WAV TO APPLY`;
+      };
+
+      ui.seekSlider.addEventListener('input', () => {
+        st.seekDragging = true;
+        if (!st.duration) return;
+        const pct = (parseInt(ui.seekSlider.value, 10) || 0) / 1000;
+        const t = pct * st.duration;
+        st.activeSegmentIndex = findSegmentIndexAtTime(t);
+        ui.timeNow.textContent = fmtTime(t);
+        drawAll(false);
+      });
+
+      ui.seekSlider.addEventListener('change', () => {
+        st.seekDragging = false;
+        if (!st.duration) return;
+        const pct = (parseInt(ui.seekSlider.value, 10) || 0) / 1000;
+        const t = pct * st.duration;
+        ui.player.currentTime = t;
+        st.activeSegmentIndex = findSegmentIndexAtTime(t);
+        drawAll(true);
+        setStatus(`SEEK ${fmtTime(t)}`);
+      });
+
+      ui.player.addEventListener('timeupdate', onPlayerTimeUpdate);
+      ui.player.addEventListener('play', () => { ui.btnPlay.classList.add('active'); drawAll(true); });
+      ui.player.addEventListener('pause', () => { ui.btnPlay.classList.remove('active'); drawAll(true); });
+      ui.player.addEventListener('ended', () => {
+        st.activeSegmentIndex = findSegmentIndexAtTime(st.duration);
+        drawAll(true);
+        setStatus('ENDED');
+      });
+
+      ui.waveCanvas.addEventListener('pointerdown', e => onWavePointer(e, false));
+      ui.segmentCanvas.addEventListener('pointerdown', e => onWavePointer(e, true));
+
+      ui.btnSegPrev.onclick = () => stepSegment(-1);
+      ui.btnSegNext.onclick = () => stepSegment(1);
+      ui.btnSplit.onclick = () => splitSelectedAtCursor();
+      ui.btnMerge.onclick = () => mergeSelectedWithNext();
+      ui.btnRevertSeg.onclick = () => revertSelectedSegment();
+      ui.btnCenterActive.onclick = () => {
+        if (st.activeSegmentIndex >= 0) {
+          setSelectedSegmentIndex(st.activeSegmentIndex, true);
+          setStatus(`SELECT ACTIVE ${st.activeSegmentIndex}`);
+        }
+      };
+
+      window.addEventListener('keydown', syncHotkeys);
+      window.addEventListener('resize', () => drawAll(true));
+    }
+
+    async function init() {
+      buildClassButtons();
+      if (ui.algoMode) ui.algoMode.value = st.analysisMode;
+      bindEvents();
+      try {
+        await loadAssets();
+      } catch (err) {
+        setStatus(`BOOT FAIL ${err.message || err}`, true);
+      }
+      drawAll(true);
+      setStatus('ALPHA PRIME READY');
+    }
+
+    init();
+  </script>
+</body>
+</html>

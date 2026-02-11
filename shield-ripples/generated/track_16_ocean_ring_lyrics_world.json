@@ -1,0 +1,123 @@
+{
+  "doc_id": "lyrics_world_16",
+  "source_track_file": "track_16_ocean_ring.json",
+  "track_id": "16",
+  "title": "OCEAN RING",
+  "zones": [
+    "Z12_OCEAN_RING"
+  ],
+  "lyrics": {
+    "Intro": [
+      "OCEAN RING in the silver-surf, first ripple breaks the still air.",
+      "Closure as design: world-object sealed by moving water.",
+      "Stone into water, breath into rhythm, consequence into light.",
+      "No borrowed myths, no shortcut lore, only what this chamber can prove."
+    ],
+    "Verse 1": [
+      "broad shield complete; artist crowned; I mark it in iron time and keep the count exact.",
+      "poured the ocean round; therefore the floor shifts and the next fact arrives."
+    ],
+    "Hook": [
+      "OCEAN / RING, echo it till the walls align.",
+      "No skipped chain, no fake jump-cut, only earned design.",
+      "From ripple to ripple the signal grows sharp, not kind.",
+      "OCEAN RING - hold the line, keep the fire signed."
+    ],
+    "Verse 2": [
+      "living silver waves seem to roll; this is where the second wave starts pushing.",
+      "beat the buckler verge; bound the whole; causal chain tight, no leapfrogged scene."
+    ],
+    "Bridge": [
+      "Primary objective: Render ocean-round as seal -> motion -> boundary.",
+      "Audio law: Circular delay feedback; ending resolves into loop.",
+      "Mutation lever stays live: Hook as sealing incantation (<=4 lines).",
+      "Power meets witness at the fracture seam; the ending stays unclosed."
+    ],
+    "Chorus": [
+      "OCEAN in the left ear, RING in the right ear.",
+      "Ring holds the border while the center turns bright here.",
+      "We keep the clause concrete, no vapor, no decor.",
+      "Resonating ripples return with heavier truth than before."
+    ],
+    "Outro": [
+      "Fracture point opens where public force meets private breath.",
+      "I leave the conflict burning instead of gifting easy rest.",
+      "State carries forward: coverage_required_elements, closure_present.",
+      "Next ripple waits inside this one; therefore we continue."
+    ],
+    "Ad-Libs": [
+      "OCEAN! RING!",
+      "NO SKIPPED STEPS!"
+    ]
+  },
+  "world_text": {
+    "stone": {
+      "premise": "Closure as design: world-object sealed by moving water.",
+      "one_big_lie": "A shielded world can be rendered as a live track-map without losing bodily truth.",
+      "constraint": "Ocean is final boundary and closure operation."
+    },
+    "ripples": {
+      "ripple_1_immediate": "Physical therefore: broad shield complete; artist crowned | poured the ocean round | living silver waves seem to roll; breath, metal, motion become measurable.",
+      "ripple_2_infrastructure": "Infrastructure therefore: zones Z12_OCEAN_RING demand build logic via wave-swell bass, silver shimmer noise, slow heartbeat kick. Field traces (water lap, metallic ping, distant wind) keep the environment physically legible.",
+      "ripple_3_sociopolitical": "Power therefore: who controls sequence and enclosure controls meaning; constraints in Z12_OCEAN_RING decide whose version of reality dominates the room.",
+      "ripple_4_psychological": "Mask-filter therefore: the witness feels split between awe and panic, hearing beauty as pressure and process as fate.",
+      "ripple_children_seed": {
+        "continuation_prompt": "Because this ripple is true, what therefore follows without violating left-wall checks?",
+        "template": {
+          "parent_ref": "",
+          "child_id": "",
+          "therefore": "",
+          "evidence": [],
+          "checks": [
+            "no_leapfrogging",
+            "left_wall_check",
+            "concrete_causality"
+          ],
+          "children": []
+        }
+      }
+    },
+    "friction_extraction": {
+      "fracture_point": "Ripple 3 crushes Ripple 4 when institutional sequence forces an individual body to carry the cost of order.",
+      "pressure_contact": "beat the buckler verge; bound the whole",
+      "narrative_start": "Start at the moment the public machine enters the throat of one witness.",
+      "ending_rule": "Do not resolve; leave momentum hot and unstable."
+    },
+    "resonance_note": "Core loop active: Drop Stone -> Trace Ripples -> Extract Friction -> Observe Plot."
+  },
+  "coverage": {
+    "required_elements": [
+      {
+        "element": "broad shield complete; artist crowned",
+        "covered": true
+      },
+      {
+        "element": "poured the ocean round",
+        "covered": true
+      },
+      {
+        "element": "living silver waves seem to roll",
+        "covered": true
+      },
+      {
+        "element": "beat the buckler verge; bound the whole",
+        "covered": true
+      }
+    ],
+    "all_required_elements_covered": true,
+    "evaluation_checks": [
+      {
+        "check": "All required_elements included.",
+        "status": "pass"
+      },
+      {
+        "check": "Scene reads as final seal.",
+        "status": "pass"
+      }
+    ],
+    "state_tracking": {
+      "coverage_required_elements": "done",
+      "closure_present": "pass"
+    }
+  }
+}

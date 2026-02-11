@@ -1,0 +1,147 @@
+{
+  "doc_id": "lyrics_world_08",
+  "source_track_file": "track_08_law_city_two_talents.json",
+  "track_id": "08",
+  "title": "LAW CITY: TWO TALENTS",
+  "zones": [
+    "Z4_CITY_LAW"
+  ],
+  "lyrics": {
+    "Intro": [
+      "LAW CITY: TWO TALENTS in the stone-forum, first ripple breaks the still air.",
+      "Legitimacy choreography: dispute processing as civic machine.",
+      "Stone into water, breath into rhythm, consequence into light.",
+      "No borrowed myths, no shortcut lore, only what this chamber can prove."
+    ],
+    "Verse 1": [
+      "forum swarm; numerous train; I mark it in iron time and keep the count exact.",
+      "townsman slain as subject; therefore the floor shifts and the next fact arrives.",
+      "fine discharged vs denied; public and laws decide; no ornament, just pressure, motion, witness.",
+      "witness on either hand; the ring remembers and refuses drift."
+    ],
+    "Hook": [
+      "LAW / TALENTS, echo it till the walls align.",
+      "No skipped chain, no fake jump-cut, only earned design.",
+      "From ripple to ripple the signal grows sharp, not kind.",
+      "LAW CITY: TWO TALENTS - hold the line, keep the fire signed."
+    ],
+    "Verse 2": [
+      "partial people stand for this/that; this is where the second wave starts pushing.",
+      "heralds still bands; ring with sceptres; causal chain tight, no leapfrogged scene.",
+      "elders on stone; each rises and speaks sentence; we do not skip the body of the process.",
+      "two golden talents prize for best adjudged right; each clause lands like metal on stone."
+    ],
+    "Bridge": [
+      "Primary objective: Preserve court pipeline (conflict -> evidence -> crowd bias -> control -> judgment incentive).",
+      "Audio law: Herald intervention snaps noise into rhythm grid.",
+      "Mutation lever stays live: Change verdict outcome; keep procedure identical.",
+      "Power meets witness at the fracture seam; the ending stays unclosed."
+    ],
+    "Chorus": [
+      "LAW in the left ear, TALENTS in the right ear.",
+      "Ring holds the border while the center turns bright here.",
+      "We keep the clause concrete, no vapor, no decor.",
+      "Resonating ripples return with heavier truth than before."
+    ],
+    "Outro": [
+      "Fracture point opens where public force meets private breath.",
+      "I leave the conflict burning instead of gifting easy rest.",
+      "State carries forward: coverage_required_elements, procedure_order.",
+      "Next ripple waits inside this one; therefore we continue."
+    ],
+    "Ad-Libs": [
+      "LAW! TALENTS!",
+      "NO SKIPPED STEPS!"
+    ]
+  },
+  "world_text": {
+    "stone": {
+      "premise": "Legitimacy choreography: dispute processing as civic machine.",
+      "one_big_lie": "A shielded world can be rendered as a live track-map without losing bodily truth.",
+      "constraint": "Law staged as attention choreography and procedure."
+    },
+    "ripples": {
+      "ripple_1_immediate": "Physical therefore: forum swarm; numerous train | townsman slain as subject | fine discharged vs denied; public and laws decide; breath, metal, motion become measurable.",
+      "ripple_2_infrastructure": "Infrastructure therefore: zones Z4_CITY_LAW demand build logic via staff taps, gated crowd noise, two chimes = two talents. Field traces (hush drop, sceptre tap on stone) keep the environment physically legible.",
+      "ripple_3_sociopolitical": "Power therefore: who controls sequence and enclosure controls meaning; constraints in Z4_CITY_LAW decide whose version of reality dominates the room.",
+      "ripple_4_psychological": "Mask-filter therefore: the witness feels split between awe and panic, hearing beauty as pressure and process as fate.",
+      "ripple_children_seed": {
+        "continuation_prompt": "Because this ripple is true, what therefore follows without violating left-wall checks?",
+        "template": {
+          "parent_ref": "",
+          "child_id": "",
+          "therefore": "",
+          "evidence": [],
+          "checks": [
+            "no_leapfrogging",
+            "left_wall_check",
+            "concrete_causality"
+          ],
+          "children": []
+        }
+      }
+    },
+    "friction_extraction": {
+      "fracture_point": "Ripple 3 crushes Ripple 4 when institutional sequence forces an individual body to carry the cost of order.",
+      "pressure_contact": "witness on either hand | partial people stand for this/that | heralds still bands; ring with sceptres",
+      "narrative_start": "Start at the moment the public machine enters the throat of one witness.",
+      "ending_rule": "Do not resolve; leave momentum hot and unstable."
+    },
+    "resonance_note": "Core loop active: Drop Stone -> Trace Ripples -> Extract Friction -> Observe Plot."
+  },
+  "coverage": {
+    "required_elements": [
+      {
+        "element": "forum swarm; numerous train",
+        "covered": true
+      },
+      {
+        "element": "townsman slain as subject",
+        "covered": true
+      },
+      {
+        "element": "fine discharged vs denied; public and laws decide",
+        "covered": true
+      },
+      {
+        "element": "witness on either hand",
+        "covered": true
+      },
+      {
+        "element": "partial people stand for this/that",
+        "covered": true
+      },
+      {
+        "element": "heralds still bands; ring with sceptres",
+        "covered": true
+      },
+      {
+        "element": "elders on stone; each rises and speaks sentence",
+        "covered": true
+      },
+      {
+        "element": "two golden talents prize for best adjudged right",
+        "covered": true
+      }
+    ],
+    "all_required_elements_covered": true,
+    "evaluation_checks": [
+      {
+        "check": "All required_elements included.",
+        "status": "pass"
+      },
+      {
+        "check": "Procedure preserved in order.",
+        "status": "pass"
+      },
+      {
+        "check": "No modern legal facts added.",
+        "status": "pass"
+      }
+    ],
+    "state_tracking": {
+      "coverage_required_elements": "done",
+      "procedure_order": "pass"
+    }
+  }
+}
